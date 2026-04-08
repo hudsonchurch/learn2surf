@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
+import CalendlyClone from "./CalendlyClone.jsx";
 
 /*
   FIRST WAVE CONFIDENCE — San Diego Beginner Surf Lessons
@@ -1009,6 +1010,7 @@ function Footer() {
 // ─── BOOKING MODAL ───
 function BookingModal({ onClose }) {
   const [selected, setSelected] = useState("private");
+  const [showScheduler, setShowScheduler] = useState(false);
   const options = [
     { id: "group", name: "Group Lesson", price: "$89/person", sub: "4-6 students" },
     { id: "private", name: "Private Lesson", price: "$179", sub: "1-on-1 coaching" },
@@ -1073,9 +1075,10 @@ function BookingModal({ onClose }) {
           </label>
         </div>
 
-        <button className="fwc-btn fwc-btn-primary" style={{ width: "100%", fontSize: 17 }}>
+        <button className="fwc-btn fwc-btn-primary" style={{ width: "100%", fontSize: 17 }} onClick={() => setShowScheduler(true)}>
           Continue to Scheduling →
         </button>
+        {showScheduler && <CalendlyClone />}
         <p style={{
           fontFamily: bodyStack, fontSize: 12, color: P.textLight,
           textAlign: "center", marginTop: 14,
