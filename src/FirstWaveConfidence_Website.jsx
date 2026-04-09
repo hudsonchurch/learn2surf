@@ -1,4 +1,6 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useMemo } from "react";
+import { loadStripe } from "@stripe/stripe-js";
+import { Elements, PaymentElement, useElements, useStripe } from "@stripe/react-stripe-js";
 
 /*
   FIRST WAVE CONFIDENCE — San Diego Beginner Surf Lessons
@@ -1009,6 +1011,7 @@ function Footer() {
 // ─── BOOKING MODAL ───
 function BookingModal({ onClose }) {
   const [selected, setSelected] = useState("private");
+  const [selectedLocation, setSelectedLocation] = useState("del-mar");
   const [showScheduler, setShowScheduler] = useState(false);
   const [schedulerStep, setSchedulerStep] = useState("date");
   const [selectedDate, setSelectedDate] = useState(null);
@@ -1027,6 +1030,11 @@ function BookingModal({ onClose }) {
     { id: "group", name: "Group Lesson", price: "$89/person", sub: "4-6 students" },
     { id: "private", name: "Private Lesson", price: "$179", sub: "1-on-1 coaching" },
     { id: "vip", name: "Ultimate VIP", price: "$279", sub: "Private + photos + gear" },
+  ];
+  const locationOptions = [
+    { id: "del-mar", name: "Del Mar" },
+    { id: "encinitas", name: "Encinitas" },
+    { id: "la-jolla-shores", name: "La Jolla Shores" },
   ];
   return (
     <div onClick={onClose} style={{
@@ -1087,8 +1095,33 @@ function BookingModal({ onClose }) {
           </label>
         </div>
 
-        <button className="fwc-btn fwc-btn-primary" style={{ width: "100%", fontSize: 17 }} onClick={() => { window.location.href = "/schedule"; }}>
-          Continue to Scheduling →
+        <div style={{ marginBottom: 20 }}>
+          <div style={{ fontFamily: bodyStack, fontSize: 12, fontWeight: 700, color: P.textLight, textTransform: "uppercase", letterSpacing: 1, marginBottom: 10 }}>
+            Choose location
+          </div>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 10 }}>
+            {locationOptions.map(location => (
+              <button
+                key={location.id}
+                onClick={() => setSelectedLocation(location.id)}
+                style={{
+                  padding: "12px 10px",
+                  borderRadius: 12,
+                  border: selectedLocation === location.id ? `2px solid ${P.ocean}` : `1px solid ${P.divider}`,
+                  background: selectedLocation === location.id ? P.oceanPale : P.white,
+                  color: P.navy,
+                  fontWeight: 700,
+                  cursor: "pointer",
+                }}
+              >
+                {location.name}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <button className="fwc-btn fwc-btn-primary" style={{ width: "100%", fontSize: 17 }} onClick={() => { window.location.href = `/schedule?package=${selected}&location=${selectedLocation}`; }}>
+          Continue to Schedule →
         </button>
         <p style={{
           fontFamily: bodyStack, fontSize: 12, color: P.textLight,
@@ -1101,10 +1134,110 @@ function BookingModal({ onClose }) {
   );
 }
 
+function PaymentForm({ summary, onSuccess }) {
+  const stripe = useStripe();
+  const elements = useElements();
+  const [customerName, setCustomerName] = useState("");
+  const [customerEmail, setCustomerEmail] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
+
+  async function handleSubmit(e) {
+    e.preventDefault();
+    if (!stripe || !elements) return;
+    setIsSubmitting(true);
+    setErrorMessage("");
+
+    const { error, paymentIntent } = await stripe.confirmPayment({
+      elements,
+      redirect: "if_required",
+      confirmParams: {
+        payment_method_data: {
+          billing_details: {
+            name: customerName || undefined,
+            email: customerEmail || undefined,
+          },
+        },
+      },
+    });
+
+    if (error) {
+      setErrorMessage(error.message || "Payment failed. Please try again.");
+      setIsSubmitting(false);
+      return;
+    }
+
+    if (paymentIntent && paymentIntent.status === "succeeded") {
+      onSuccess({
+        name: customerName,
+        email: customerEmail,
+        paymentIntentId: paymentIntent.id,
+      });
+      setIsSubmitting(false);
+      return;
+    }
+
+    setErrorMessage("Payment is processing. If the charge goes through, we’ll confirm your lesson shortly.");
+    setIsSubmitting(false);
+  }
+
+  return (
+    <form onSubmit={handleSubmit} style={{ marginTop: 18 }}>
+      <div style={{ display: "grid", gap: 12, marginBottom: 16 }}>
+        <input
+          value={customerName}
+          onChange={(e) => setCustomerName(e.target.value)}
+          placeholder="Full name"
+          style={{ padding: "14px 16px", borderRadius: 12, border: `1px solid ${P.divider}`, fontSize: 15 }}
+        />
+        <input
+          value={customerEmail}
+          onChange={(e) => setCustomerEmail(e.target.value)}
+          placeholder="Email address"
+          type="email"
+          style={{ padding: "14px 16px", borderRadius: 12, border: `1px solid ${P.divider}`, fontSize: 15 }}
+        />
+      </div>
+
+      <div style={{ border: `1px solid ${P.divider}`, borderRadius: 16, padding: 14, background: P.warmWhite }}>
+        <PaymentElement />
+      </div>
+
+      {errorMessage ? (
+        <div style={{ marginTop: 12, color: P.coral, fontSize: 14, fontWeight: 700 }}>{errorMessage}</div>
+      ) : null}
+
+      <button className="fwc-btn fwc-btn-primary" type="submit" disabled={!stripe || isSubmitting} style={{ width: "100%", fontSize: 17, marginTop: 16, opacity: !stripe || isSubmitting ? 0.7 : 1 }}>
+        {isSubmitting ? "Processing..." : `Pay ${summary.price} & Confirm →`}
+      </button>
+    </form>
+  );
+}
+
 function SchedulePage() {
   const today = new Date();
+  const params = new URLSearchParams(window.location.search);
+  const packageId = params.get("package") || "private";
+  const locationId = params.get("location") || "del-mar";
+  const packageMap = {
+    group: { id: "group", name: "Group Lesson", amount: 8900, price: "$89/person" },
+    private: { id: "private", name: "Private Lesson", amount: 17900, price: "$179" },
+    vip: { id: "vip", name: "Ultimate VIP", amount: 27900, price: "$279" },
+  };
+  const locationMap = {
+    "del-mar": "Del Mar",
+    encinitas: "Encinitas",
+    "la-jolla-shores": "La Jolla Shores",
+  };
+  const selectedPackage = packageMap[packageId] || packageMap.private;
+  const selectedLocation = locationMap[locationId] || locationMap["del-mar"];
   const [selectedDate, setSelectedDate] = useState(null);
   const [selectedTime, setSelectedTime] = useState(null);
+  const [stripePromise, setStripePromise] = useState(null);
+  const [clientSecret, setClientSecret] = useState("");
+  const [paymentError, setPaymentError] = useState("");
+  const [isPreparingPayment, setIsPreparingPayment] = useState(false);
+  const [confirmation, setConfirmation] = useState(null);
   const calendarMonth = new Date(today.getFullYear(), today.getMonth(), 1);
   const monthLabel = calendarMonth.toLocaleDateString("en-US", { month: "long", year: "numeric" });
   const firstDayOfMonth = calendarMonth.getDay();
@@ -1114,6 +1247,102 @@ function SchedulePage() {
   for (let day = 1; day <= daysInMonth; day += 1) calendarCells.push(day);
   const lessonTimes = ["8:00 AM", "10:00 AM", "12:00 PM", "2:00 PM", "4:00 PM", "6:00 PM"];
   const formatSelectedDate = (day) => new Date(today.getFullYear(), today.getMonth(), day).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
+  const summary = useMemo(() => ({
+    packageName: selectedPackage.name,
+    price: selectedPackage.price,
+    amount: selectedPackage.amount,
+    location: selectedLocation,
+    dateLabel: selectedDate ? formatSelectedDate(selectedDate) : "",
+    time: selectedTime || "",
+  }), [selectedPackage, selectedLocation, selectedDate, selectedTime]);
+
+  useEffect(() => {
+    let cancelled = false;
+    async function loadStripeConfig() {
+      try {
+        const resp = await fetch('/api/stripe-config');
+        const data = await resp.json();
+        if (!resp.ok) throw new Error(data?.error || 'Could not load payment settings.');
+        if (!cancelled && data.publishableKey) {
+          setStripePromise(loadStripe(data.publishableKey));
+        }
+      } catch (err) {
+        if (!cancelled) setPaymentError(err.message);
+      }
+    }
+    loadStripeConfig();
+    return () => { cancelled = true; };
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    async function createPaymentIntent() {
+      if (!selectedDate || !selectedTime) {
+        setClientSecret("");
+        return;
+      }
+      setIsPreparingPayment(true);
+      setPaymentError("");
+      try {
+        const resp = await fetch('/api/create-payment-intent', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            packageId: selectedPackage.id,
+            packageName: selectedPackage.name,
+            locationId,
+            locationName: selectedLocation,
+            lessonDate: formatSelectedDate(selectedDate),
+            lessonTime: selectedTime,
+            amount: selectedPackage.amount,
+          }),
+        });
+        const data = await resp.json();
+        if (!resp.ok) throw new Error(data?.error || 'Could not start payment.');
+        if (!cancelled) setClientSecret(data.clientSecret);
+      } catch (err) {
+        if (!cancelled) setPaymentError(err.message);
+      } finally {
+        if (!cancelled) setIsPreparingPayment(false);
+      }
+    }
+    createPaymentIntent();
+    return () => { cancelled = true; };
+  }, [selectedDate, selectedTime, selectedPackage.id, selectedPackage.name, selectedPackage.amount, locationId, selectedLocation]);
+
+  const stripeOptions = useMemo(() => clientSecret ? {
+    clientSecret,
+    appearance: {
+      theme: 'stripe',
+      variables: { colorPrimary: P.ocean, borderRadius: '12px' },
+    },
+  } : null, [clientSecret]);
+
+  if (confirmation) {
+    return (
+      <>
+        <style>{css}</style>
+        <div style={{ position: 'relative', minHeight: '100vh', background: P.cream }}>
+          <FirstWaveConfidence embedded />
+          <div style={{ position: 'fixed', inset: 0, zIndex: 10001, background: 'rgba(15,43,60,0.42)', backdropFilter: 'blur(8px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }}>
+            <div style={{ width: '100%', maxWidth: 560, background: P.white, borderRadius: 24, overflow: 'hidden', boxShadow: '0 24px 70px rgba(0,0,0,0.18)', padding: 32 }}>
+              <div style={{ fontFamily: fontStack, fontSize: 32, fontWeight: 700, color: P.navy, marginBottom: 10 }}>You’re booked 🌊</div>
+              <div style={{ fontSize: 15, color: P.textLight, marginBottom: 20 }}>Your lesson is confirmed and your payment was processed on-page.</div>
+              <div style={{ display: 'grid', gap: 10, background: P.sand, borderRadius: 16, padding: 18, marginBottom: 20 }}>
+                <div><strong>Package:</strong> {summary.packageName}</div>
+                <div><strong>Location:</strong> {summary.location}</div>
+                <div><strong>Date:</strong> {summary.dateLabel}</div>
+                <div><strong>Time:</strong> {summary.time}</div>
+                <div><strong>Payment:</strong> {summary.price}</div>
+              </div>
+              <div style={{ fontSize: 13, color: P.textLight, marginBottom: 18 }}>Payment reference: {confirmation.paymentIntentId}</div>
+              <a href="/" className="fwc-btn fwc-btn-primary" style={{ width: '100%', textDecoration: 'none', justifyContent: 'center' }}>Back to Home →</a>
+            </div>
+          </div>
+        </div>
+      </>
+    );
+  }
 
   return (
     <>
@@ -1133,7 +1362,7 @@ function SchedulePage() {
         }}>
           <div style={{
             width: "100%",
-            maxWidth: 840,
+            maxWidth: 1120,
             background: P.white,
             borderRadius: 24,
             overflow: "hidden",
@@ -1141,30 +1370,30 @@ function SchedulePage() {
           }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "24px 28px", borderBottom: `1px solid ${P.divider}` }}>
               <div>
-                <div style={{ fontFamily: fontStack, fontSize: 30, fontWeight: 700, color: P.navy }}>Schedule your lesson</div>
-                <div style={{ fontFamily: bodyStack, fontSize: 14, color: P.textLight, marginTop: 6 }}>Pick a date, then choose one of the available 2-hour lesson slots.</div>
+                <div style={{ fontFamily: fontStack, fontSize: 30, fontWeight: 700, color: P.navy }}>Schedule & pay on-page</div>
+                <div style={{ fontFamily: bodyStack, fontSize: 14, color: P.textLight, marginTop: 6 }}>Choose your time, then pay without leaving the site.</div>
               </div>
               <a href="/" style={{ color: P.textLight, textDecoration: "none", fontSize: 28, lineHeight: 1 }}>×</a>
             </div>
 
-            <div style={{ padding: 20, overflow: "hidden" }}>
+            <div style={{ padding: 20, display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 360px', gap: 20, alignItems: 'start' }}>
               <div style={{ position: "relative", minHeight: 420 }}>
-                <div style={{ minWidth: 0, width: "100%", maxWidth: 380, marginLeft: "auto", marginRight: "auto", transform: selectedDate ? "translateX(-160px)" : "translateX(0)", transition: "transform 360ms ease" }}>
+                <div style={{ minWidth: 0, width: "100%", maxWidth: 520, marginLeft: "auto", marginRight: "auto", transform: selectedDate ? "translateX(-120px)" : "translateX(0)", transition: "transform 360ms ease" }}>
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14 }}>
                     <div style={{ fontFamily: fontStack, fontSize: 28, fontWeight: 700, color: P.navy }}>{monthLabel}</div>
                     <div style={{ fontFamily: bodyStack, fontSize: 12, color: P.textLight, textTransform: "uppercase", letterSpacing: 1 }}>Choose a day</div>
                   </div>
-                  <div style={{ display: "grid", gridTemplateColumns: "repeat(7, minmax(0, 1fr))", gap: 8, marginBottom: 8 }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, minmax(0, 1fr))', gap: 8, marginBottom: 8 }}>
                     {["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map(label => (
-                      <div key={label} style={{ textAlign: "center", fontFamily: bodyStack, fontSize: 11, fontWeight: 700, color: P.textLight, textTransform: "uppercase", letterSpacing: 1 }}>{label}</div>
+                      <div key={label} style={{ textAlign: 'center', fontFamily: bodyStack, fontSize: 11, fontWeight: 700, color: P.textLight, textTransform: 'uppercase', letterSpacing: 1 }}>{label}</div>
                     ))}
                   </div>
-                  <div style={{ display: "grid", gridTemplateColumns: "repeat(7, minmax(0, 1fr))", gap: 6 }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, minmax(0, 1fr))', gap: 6 }}>
                     {calendarCells.map((day, index) => day ? (
                       <button
                         key={day}
                         onClick={() => { setSelectedDate(day); setSelectedTime(null); }}
-                        style={{ aspectRatio: "1 / 1", borderRadius: 12, border: selectedDate === day ? `2px solid ${P.ocean}` : `1px solid ${P.divider}`, background: selectedDate === day ? P.oceanPale : P.white, color: P.navy, fontWeight: 700, fontSize: 15, cursor: "pointer" }}
+                        style={{ aspectRatio: '1 / 1', borderRadius: 12, border: selectedDate === day ? `2px solid ${P.ocean}` : `1px solid ${P.divider}`, background: selectedDate === day ? P.oceanPale : P.white, color: P.navy, fontWeight: 700, fontSize: 15, cursor: 'pointer' }}
                       >
                         {day}
                       </button>
@@ -1172,20 +1401,42 @@ function SchedulePage() {
                   </div>
                 </div>
 
-                <div style={{ position: "absolute", top: 0, right: 0, width: 320, opacity: selectedDate ? 1 : 0, transform: selectedDate ? "translateX(0)" : "translateX(24px)", transition: "opacity 280ms ease, transform 360ms ease", pointerEvents: selectedDate ? "auto" : "none", visibility: selectedDate ? "visible" : "hidden" }}>
-                  <button onClick={() => { setSelectedDate(null); setSelectedTime(null); }} style={{ background: "none", border: "none", padding: 0, marginBottom: 14, color: P.ocean, fontWeight: 700, cursor: "pointer" }}>← Back to calendar</button>
+                <div style={{ position: 'absolute', top: 0, right: 0, width: 320, opacity: selectedDate ? 1 : 0, transform: selectedDate ? 'translateX(0)' : 'translateX(24px)', transition: 'opacity 280ms ease, transform 360ms ease', pointerEvents: selectedDate ? 'auto' : 'none', visibility: selectedDate ? 'visible' : 'hidden' }}>
+                  <button onClick={() => { setSelectedDate(null); setSelectedTime(null); setClientSecret(""); }} style={{ background: 'none', border: 'none', padding: 0, marginBottom: 14, color: P.ocean, fontWeight: 700, cursor: 'pointer' }}>← Back to calendar</button>
                   <div style={{ marginBottom: 18 }}>
-                    <div style={{ fontFamily: bodyStack, fontSize: 12, fontWeight: 700, color: P.textLight, textTransform: "uppercase", letterSpacing: 1, marginBottom: 10 }}>Available lesson times</div>
-                    <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 10 }}>
+                    <div style={{ fontFamily: bodyStack, fontSize: 12, fontWeight: 700, color: P.textLight, textTransform: 'uppercase', letterSpacing: 1, marginBottom: 10 }}>Choose time</div>
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 10 }}>
                       {lessonTimes.map(time => (
-                        <button key={time} onClick={() => setSelectedTime(time)} style={{ padding: "12px 10px", borderRadius: 12, border: selectedTime === time ? `2px solid ${P.gold}` : `1px solid ${P.divider}`, background: selectedTime === time ? P.goldPale : P.white, color: P.navy, fontWeight: 700, cursor: "pointer" }}>{time}</button>
+                        <button key={time} onClick={() => setSelectedTime(time)} style={{ padding: '12px 10px', borderRadius: 12, border: selectedTime === time ? `2px solid ${P.gold}` : `1px solid ${P.divider}`, background: selectedTime === time ? P.goldPale : P.white, color: P.navy, fontWeight: 700, cursor: 'pointer' }}>{time}</button>
                       ))}
                     </div>
                   </div>
-                  <button className="fwc-btn fwc-btn-primary" style={{ width: "100%", fontSize: 17, marginTop: 6 }}>
-                    Book This Time →
-                  </button>
                 </div>
+              </div>
+
+              <div style={{ border: `1px solid ${P.divider}`, borderRadius: 20, padding: 20, background: P.warmWhite }}>
+                <div style={{ fontFamily: bodyStack, fontSize: 12, fontWeight: 700, color: P.textLight, textTransform: 'uppercase', letterSpacing: 1, marginBottom: 12 }}>Booking summary</div>
+                <div style={{ display: 'grid', gap: 10, marginBottom: 18 }}>
+                  <div><strong>Package:</strong> {summary.packageName}</div>
+                  <div><strong>Location:</strong> {summary.location}</div>
+                  <div><strong>Date:</strong> {summary.dateLabel || 'Choose a date'}</div>
+                  <div><strong>Time:</strong> {summary.time || 'Choose a time'}</div>
+                  <div><strong>Total:</strong> {summary.price}</div>
+                </div>
+
+                {!selectedDate || !selectedTime ? (
+                  <div style={{ fontSize: 14, color: P.textLight }}>Pick your date and time to unlock payment.</div>
+                ) : isPreparingPayment ? (
+                  <div style={{ fontSize: 14, color: P.textLight }}>Preparing secure checkout...</div>
+                ) : paymentError ? (
+                  <div style={{ fontSize: 14, color: P.coral, fontWeight: 700 }}>{paymentError}</div>
+                ) : stripePromise && stripeOptions ? (
+                  <Elements stripe={stripePromise} options={stripeOptions}>
+                    <PaymentForm summary={summary} onSuccess={setConfirmation} />
+                  </Elements>
+                ) : (
+                  <div style={{ fontSize: 14, color: P.textLight }}>Loading payment form...</div>
+                )}
               </div>
             </div>
           </div>
