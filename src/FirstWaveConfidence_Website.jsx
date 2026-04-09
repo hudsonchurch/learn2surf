@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useRef } from "react";
-import CalendlyClone from "./CalendlyClone.jsx";
 
 /*
   FIRST WAVE CONFIDENCE — San Diego Beginner Surf Lessons
@@ -1011,6 +1010,19 @@ function Footer() {
 function BookingModal({ onClose }) {
   const [selected, setSelected] = useState("private");
   const [showScheduler, setShowScheduler] = useState(false);
+  const [schedulerStep, setSchedulerStep] = useState("date");
+  const [selectedDate, setSelectedDate] = useState(null);
+  const [selectedTime, setSelectedTime] = useState(null);
+  const today = new Date();
+  const calendarMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+  const monthLabel = calendarMonth.toLocaleDateString("en-US", { month: "long", year: "numeric" });
+  const firstDayOfMonth = calendarMonth.getDay();
+  const daysInMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate();
+  const calendarCells = [];
+  for (let i = 0; i < firstDayOfMonth; i += 1) calendarCells.push(null);
+  for (let day = 1; day <= daysInMonth; day += 1) calendarCells.push(day);
+  const lessonTimes = ["8:00 AM", "10:00 AM", "12:00 PM", "2:00 PM", "4:00 PM", "6:00 PM"];
+  const formatSelectedDate = (day) => new Date(today.getFullYear(), today.getMonth(), day).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
   const options = [
     { id: "group", name: "Group Lesson", price: "$89/person", sub: "4-6 students" },
     { id: "private", name: "Private Lesson", price: "$179", sub: "1-on-1 coaching" },
@@ -1075,10 +1087,9 @@ function BookingModal({ onClose }) {
           </label>
         </div>
 
-        <button className="fwc-btn fwc-btn-primary" style={{ width: "100%", fontSize: 17 }} onClick={() => setShowScheduler(true)}>
+        <button className="fwc-btn fwc-btn-primary" style={{ width: "100%", fontSize: 17 }} onClick={() => { window.location.href = "/schedule"; }}>
           Continue to Scheduling →
         </button>
-        {showScheduler && <CalendlyClone />}
         <p style={{
           fontFamily: bodyStack, fontSize: 12, color: P.textLight,
           textAlign: "center", marginTop: 14,
@@ -1090,8 +1101,103 @@ function BookingModal({ onClose }) {
   );
 }
 
+function SchedulePage() {
+  const today = new Date();
+  const [selectedDate, setSelectedDate] = useState(null);
+  const [selectedTime, setSelectedTime] = useState(null);
+  const calendarMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+  const monthLabel = calendarMonth.toLocaleDateString("en-US", { month: "long", year: "numeric" });
+  const firstDayOfMonth = calendarMonth.getDay();
+  const daysInMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate();
+  const calendarCells = [];
+  for (let i = 0; i < firstDayOfMonth; i += 1) calendarCells.push(null);
+  for (let day = 1; day <= daysInMonth; day += 1) calendarCells.push(day);
+  const lessonTimes = ["8:00 AM", "10:00 AM", "12:00 PM", "2:00 PM", "4:00 PM", "6:00 PM"];
+  const formatSelectedDate = (day) => new Date(today.getFullYear(), today.getMonth(), day).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
+
+  return (
+    <>
+      <style>{css}</style>
+      <div style={{ position: "relative", minHeight: "100vh", background: P.cream }}>
+        <FirstWaveConfidence embedded />
+        <div style={{
+          position: "fixed",
+          inset: 0,
+          zIndex: 10001,
+          background: "rgba(15,43,60,0.42)",
+          backdropFilter: "blur(8px)",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          padding: 20,
+        }}>
+          <div style={{
+            width: "100%",
+            maxWidth: 840,
+            background: P.white,
+            borderRadius: 24,
+            overflow: "hidden",
+            boxShadow: "0 24px 70px rgba(0,0,0,0.18)",
+          }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "24px 28px", borderBottom: `1px solid ${P.divider}` }}>
+              <div>
+                <div style={{ fontFamily: fontStack, fontSize: 30, fontWeight: 700, color: P.navy }}>Schedule your lesson</div>
+                <div style={{ fontFamily: bodyStack, fontSize: 14, color: P.textLight, marginTop: 6 }}>Pick a date, then choose one of the available 2-hour lesson slots.</div>
+              </div>
+              <a href="/" style={{ color: P.textLight, textDecoration: "none", fontSize: 28, lineHeight: 1 }}>×</a>
+            </div>
+
+            <div style={{ padding: 20, overflow: "hidden" }}>
+              <div style={{ position: "relative", minHeight: 420 }}>
+                <div style={{ minWidth: 0, width: "100%", maxWidth: 380, marginLeft: "auto", marginRight: "auto", transform: selectedDate ? "translateX(-160px)" : "translateX(0)", transition: "transform 360ms ease" }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14 }}>
+                    <div style={{ fontFamily: fontStack, fontSize: 28, fontWeight: 700, color: P.navy }}>{monthLabel}</div>
+                    <div style={{ fontFamily: bodyStack, fontSize: 12, color: P.textLight, textTransform: "uppercase", letterSpacing: 1 }}>Choose a day</div>
+                  </div>
+                  <div style={{ display: "grid", gridTemplateColumns: "repeat(7, minmax(0, 1fr))", gap: 8, marginBottom: 8 }}>
+                    {["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map(label => (
+                      <div key={label} style={{ textAlign: "center", fontFamily: bodyStack, fontSize: 11, fontWeight: 700, color: P.textLight, textTransform: "uppercase", letterSpacing: 1 }}>{label}</div>
+                    ))}
+                  </div>
+                  <div style={{ display: "grid", gridTemplateColumns: "repeat(7, minmax(0, 1fr))", gap: 6 }}>
+                    {calendarCells.map((day, index) => day ? (
+                      <button
+                        key={day}
+                        onClick={() => { setSelectedDate(day); setSelectedTime(null); }}
+                        style={{ aspectRatio: "1 / 1", borderRadius: 12, border: selectedDate === day ? `2px solid ${P.ocean}` : `1px solid ${P.divider}`, background: selectedDate === day ? P.oceanPale : P.white, color: P.navy, fontWeight: 700, fontSize: 15, cursor: "pointer" }}
+                      >
+                        {day}
+                      </button>
+                    ) : <div key={`blank-${index}`} />)}
+                  </div>
+                </div>
+
+                <div style={{ position: "absolute", top: 0, right: 0, width: 320, opacity: selectedDate ? 1 : 0, transform: selectedDate ? "translateX(0)" : "translateX(24px)", transition: "opacity 280ms ease, transform 360ms ease", pointerEvents: selectedDate ? "auto" : "none", visibility: selectedDate ? "visible" : "hidden" }}>
+                  <button onClick={() => { setSelectedDate(null); setSelectedTime(null); }} style={{ background: "none", border: "none", padding: 0, marginBottom: 14, color: P.ocean, fontWeight: 700, cursor: "pointer" }}>← Back to calendar</button>
+                  <div style={{ marginBottom: 18 }}>
+                    <div style={{ fontFamily: bodyStack, fontSize: 12, fontWeight: 700, color: P.textLight, textTransform: "uppercase", letterSpacing: 1, marginBottom: 10 }}>Available lesson times</div>
+                    <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 10 }}>
+                      {lessonTimes.map(time => (
+                        <button key={time} onClick={() => setSelectedTime(time)} style={{ padding: "12px 10px", borderRadius: 12, border: selectedTime === time ? `2px solid ${P.gold}` : `1px solid ${P.divider}`, background: selectedTime === time ? P.goldPale : P.white, color: P.navy, fontWeight: 700, cursor: "pointer" }}>{time}</button>
+                      ))}
+                    </div>
+                  </div>
+                  <button className="fwc-btn fwc-btn-primary" style={{ width: "100%", fontSize: 17, marginTop: 6 }}>
+                    Book This Time →
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </>
+  );
+}
+
 // ─── MAIN APP ───
-export default function FirstWaveConfidence() {
+export { SchedulePage };
+export default function FirstWaveConfidence({ embedded = false }) {
   const [showBooking, setShowBooking] = useState(false);
   const openBooking = () => setShowBooking(true);
 
