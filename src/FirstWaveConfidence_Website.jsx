@@ -232,7 +232,7 @@ function ProofBar() {
       }}>
         {items.map((it, i) => (
           <div key={i} style={{ textAlign: "center", padding: "12px 4px" }}>
-            <div style={{ fontFamily: fontStack, fontSize: 28, fontWeight: 700, color: P.ocean }}>
+            <div style={{ fontFamily: "'DM Sans','Helvetica Neue','Helvetica',sans-serif", fontSize: 28, fontWeight: 800, color: P.ocean, letterSpacing: "-0.02em" }}>
               {it.num}
             </div>
             <div style={{ fontFamily: bodyStack, fontSize: 12, color: P.textLight, fontWeight: 500, marginTop: 4 }}>
@@ -1012,24 +1012,18 @@ function Footer() {
 function BookingModal({ onClose }) {
   const [selected, setSelected] = useState("private");
   const [selectedLocation, setSelectedLocation] = useState("del-mar");
-  const [showScheduler, setShowScheduler] = useState(false);
-  const [schedulerStep, setSchedulerStep] = useState("date");
-  const [selectedDate, setSelectedDate] = useState(null);
-  const [selectedTime, setSelectedTime] = useState(null);
-  const today = new Date();
-  const calendarMonth = new Date(today.getFullYear(), today.getMonth(), 1);
-  const monthLabel = calendarMonth.toLocaleDateString("en-US", { month: "long", year: "numeric" });
-  const firstDayOfMonth = calendarMonth.getDay();
-  const daysInMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate();
-  const calendarCells = [];
-  for (let i = 0; i < firstDayOfMonth; i += 1) calendarCells.push(null);
-  for (let day = 1; day <= daysInMonth; day += 1) calendarCells.push(day);
-  const lessonTimes = ["8:00 AM", "10:00 AM", "12:00 PM", "2:00 PM", "4:00 PM", "6:00 PM"];
-  const formatSelectedDate = (day) => new Date(today.getFullYear(), today.getMonth(), day).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
+
+  useEffect(() => {
+    const originalOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = originalOverflow;
+    };
+  }, []);
   const options = [
     { id: "group", name: "Group Lesson", price: "$89/person", sub: "4-6 students" },
-    { id: "private", name: "Private Lesson", price: "$179", sub: "1-on-1 coaching" },
-    { id: "vip", name: "Ultimate VIP", price: "$279", sub: "Private + photos + gear" },
+    { id: "private", name: "Private Lesson", price: "$139", sub: "1-on-1 coaching" },
+    { id: "vip", name: "Ultimate VIP", price: "$279", sub: "Private + premium extras" },
   ];
   const locationOptions = [
     { id: "del-mar", name: "Del Mar" },
@@ -1086,7 +1080,7 @@ function BookingModal({ onClose }) {
             <input type="checkbox" style={{ marginTop: 3, accentColor: P.gold }} />
             <div>
               <div style={{ fontFamily: bodyStack, fontSize: 14, fontWeight: 700, color: P.navy }}>
-                📸 Add Pro Photos +$39
+                📸 Add Pro Photos +$59
               </div>
               <div style={{ fontFamily: bodyStack, fontSize: 12, color: P.textLight }}>
                 Professional photos of your lesson delivered same day
@@ -1216,12 +1210,20 @@ function PaymentForm({ summary, onSuccess }) {
 
 function SchedulePage() {
   const today = new Date();
+
+  useEffect(() => {
+    const originalOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = originalOverflow;
+    };
+  }, []);
   const params = new URLSearchParams(window.location.search);
   const packageId = params.get("package") || "private";
   const locationId = params.get("location") || "del-mar";
   const packageMap = {
     group: { id: "group", name: "Group Lesson", amount: 8900, price: "$89/person" },
-    private: { id: "private", name: "Private Lesson", amount: 17900, price: "$179" },
+    private: { id: "private", name: "Private Lesson", amount: 13900, price: "$139" },
     vip: { id: "vip", name: "Ultimate VIP", amount: 27900, price: "$279" },
   };
   const locationMap = {
@@ -1233,6 +1235,7 @@ function SchedulePage() {
   const selectedLocation = locationMap[locationId] || locationMap["del-mar"];
   const [selectedDate, setSelectedDate] = useState(null);
   const [selectedTime, setSelectedTime] = useState(null);
+  const [selectedAddOns, setSelectedAddOns] = useState(["photos"]);
   const [stripePromise, setStripePromise] = useState(null);
   const [clientSecret, setClientSecret] = useState("");
   const [paymentError, setPaymentError] = useState("");
@@ -1247,14 +1250,31 @@ function SchedulePage() {
   for (let day = 1; day <= daysInMonth; day += 1) calendarCells.push(day);
   const lessonTimes = ["8:00 AM", "10:00 AM", "12:00 PM", "2:00 PM", "4:00 PM", "6:00 PM"];
   const formatSelectedDate = (day) => new Date(today.getFullYear(), today.getMonth(), day).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
+  const addOnOptions = [
+    { id: "photos", name: "Pro Photos", amount: 5900, price: "$59", image: "📸", blurb: "Same-day action shots", popular: true },
+    { id: "rashguard", name: "Rashguard", amount: 4500, price: "$45", image: "🩱", blurb: "Sun + rash protection" },
+    { id: "shirt", name: "Lesson Tee", amount: 3000, price: "$30", image: "👕", blurb: "Soft branded tee" },
+    { id: "hat", name: "Surf Hat", amount: 3500, price: "$35", image: "🧢", blurb: "Beach-ready shade" },
+  ];
+  const selectedAddOnItems = addOnOptions.filter((item) => selectedAddOns.includes(item.id));
+  const selectedAddOnNames = selectedAddOnItems.map((item) => item.name);
+  const addOnSignature = selectedAddOns.slice().sort().join(",");
+  const addOnSubtotal = selectedAddOnItems.reduce((sum, item) => sum + item.amount, 0);
+  const bundleDiscount = selectedAddOnItems.length >= 2 ? 1000 : 0;
+  const totalAmount = selectedPackage.amount + addOnSubtotal - bundleDiscount;
+  const totalPrice = `$${(totalAmount / 100).toFixed(0)}`;
   const summary = useMemo(() => ({
     packageName: selectedPackage.name,
-    price: selectedPackage.price,
-    amount: selectedPackage.amount,
+    basePrice: selectedPackage.price,
+    price: totalPrice,
+    amount: totalAmount,
     location: selectedLocation,
+    addOns: selectedAddOnItems,
+    addOnSubtotal: `$${(addOnSubtotal / 100).toFixed(0)}`,
+    bundleDiscount: bundleDiscount ? `-$${(bundleDiscount / 100).toFixed(0)}` : null,
     dateLabel: selectedDate ? formatSelectedDate(selectedDate) : "",
     time: selectedTime || "",
-  }), [selectedPackage, selectedLocation, selectedDate, selectedTime]);
+  }), [selectedPackage, selectedLocation, selectedAddOnItems, addOnSubtotal, bundleDiscount, totalPrice, totalAmount, selectedDate, selectedTime]);
 
   useEffect(() => {
     let cancelled = false;
@@ -1294,11 +1314,13 @@ function SchedulePage() {
             locationName: selectedLocation,
             lessonDate: formatSelectedDate(selectedDate),
             lessonTime: selectedTime,
-            amount: selectedPackage.amount,
+            amount: totalAmount,
+            addOns: selectedAddOnNames,
+            bundleDiscount,
           }),
         });
         const data = await resp.json();
-        if (!resp.ok) throw new Error(data?.error || 'Could not start payment.');
+        if (!resp.ok) throw new Error('Could not start secure checkout. Please try again.');
         if (!cancelled) setClientSecret(data.clientSecret);
       } catch (err) {
         if (!cancelled) setPaymentError(err.message);
@@ -1308,7 +1330,7 @@ function SchedulePage() {
     }
     createPaymentIntent();
     return () => { cancelled = true; };
-  }, [selectedDate, selectedTime, selectedPackage.id, selectedPackage.name, selectedPackage.amount, locationId, selectedLocation]);
+  }, [selectedDate, selectedTime, selectedPackage.id, selectedPackage.name, locationId, selectedLocation, totalAmount, bundleDiscount, addOnSignature]);
 
   const stripeOptions = useMemo(() => clientSecret ? {
     clientSecret,
@@ -1322,10 +1344,8 @@ function SchedulePage() {
     return (
       <>
         <style>{css}</style>
-        <div style={{ position: 'relative', minHeight: '100vh', background: P.cream }}>
-          <FirstWaveConfidence embedded />
-          <div style={{ position: 'fixed', inset: 0, zIndex: 10001, background: 'rgba(15,43,60,0.42)', backdropFilter: 'blur(8px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }}>
-            <div style={{ width: '100%', maxWidth: 560, background: P.white, borderRadius: 24, overflow: 'hidden', boxShadow: '0 24px 70px rgba(0,0,0,0.18)', padding: 32 }}>
+        <div style={{ position: 'fixed', inset: 0, zIndex: 10001, background: 'rgba(15,43,60,0.42)', backdropFilter: 'blur(8px)', overflowY: 'auto', padding: 20 }}>
+            <div style={{ width: '100%', maxWidth: 560, margin: '0 auto', background: P.white, borderRadius: 24, overflow: 'hidden', boxShadow: '0 24px 70px rgba(0,0,0,0.18)', padding: 32 }}>
               <div style={{ fontFamily: fontStack, fontSize: 32, fontWeight: 700, color: P.navy, marginBottom: 10 }}>You’re booked 🌊</div>
               <div style={{ fontSize: 15, color: P.textLight, marginBottom: 20 }}>Your lesson is confirmed and your payment was processed on-page.</div>
               <div style={{ display: 'grid', gap: 10, background: P.sand, borderRadius: 16, padding: 18, marginBottom: 20 }}>
@@ -1338,7 +1358,6 @@ function SchedulePage() {
               <div style={{ fontSize: 13, color: P.textLight, marginBottom: 18 }}>Payment reference: {confirmation.paymentIntentId}</div>
               <a href="/" className="fwc-btn fwc-btn-primary" style={{ width: '100%', textDecoration: 'none', justifyContent: 'center' }}>Back to Home →</a>
             </div>
-          </div>
         </div>
       </>
     );
@@ -1347,82 +1366,121 @@ function SchedulePage() {
   return (
     <>
       <style>{css}</style>
-      <div style={{ position: "relative", minHeight: "100vh", background: P.cream }}>
-        <FirstWaveConfidence embedded />
+      <div style={{
+        position: "fixed",
+        inset: 0,
+        zIndex: 10001,
+        background: "rgba(15,43,60,0.42)",
+        backdropFilter: "blur(8px)",
+        overflowY: "auto",
+        overscrollBehavior: "contain",
+        WebkitOverflowScrolling: "touch",
+        padding: 20,
+      }}>
         <div style={{
-          position: "fixed",
-          inset: 0,
-          zIndex: 10001,
-          background: "rgba(15,43,60,0.42)",
-          backdropFilter: "blur(8px)",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          padding: 20,
+          width: "100%",
+          maxWidth: 1120,
+          margin: "0 auto",
+          background: P.white,
+          borderRadius: 24,
+          boxShadow: "0 24px 70px rgba(0,0,0,0.18)",
+          maxHeight: "calc(100vh - 40px)",
+          overflowY: "auto",
+          overscrollBehavior: "contain",
         }}>
-          <div style={{
-            width: "100%",
-            maxWidth: 1120,
-            background: P.white,
-            borderRadius: 24,
-            overflow: "hidden",
-            boxShadow: "0 24px 70px rgba(0,0,0,0.18)",
-          }}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "24px 28px", borderBottom: `1px solid ${P.divider}` }}>
-              <div>
-                <div style={{ fontFamily: fontStack, fontSize: 30, fontWeight: 700, color: P.navy }}>Schedule & pay on-page</div>
-                <div style={{ fontFamily: bodyStack, fontSize: 14, color: P.textLight, marginTop: 6 }}>Choose your time, then pay without leaving the site.</div>
-              </div>
-              <a href="/" style={{ color: P.textLight, textDecoration: "none", fontSize: 28, lineHeight: 1 }}>×</a>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "24px 28px", borderBottom: `1px solid ${P.divider}`, position: "sticky", top: 0, background: P.white, zIndex: 2 }}>
+            <div>
+              <div style={{ fontFamily: fontStack, fontSize: 30, fontWeight: 700, color: P.navy }}>Schedule & pay on-page</div>
+              <div style={{ fontFamily: bodyStack, fontSize: 14, color: P.textLight, marginTop: 6 }}>Choose your time, then pay without leaving the site.</div>
             </div>
+            <a href="/" style={{ color: P.textLight, textDecoration: "none", fontSize: 28, lineHeight: 1 }}>×</a>
+          </div>
 
-            <div style={{ padding: 20, display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 360px', gap: 20, alignItems: 'start' }}>
-              <div style={{ position: "relative", minHeight: 420 }}>
-                <div style={{ minWidth: 0, width: "100%", maxWidth: 520, marginLeft: "auto", marginRight: "auto", transform: selectedDate ? "translateX(-120px)" : "translateX(0)", transition: "transform 360ms ease" }}>
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14 }}>
-                    <div style={{ fontFamily: fontStack, fontSize: 28, fontWeight: 700, color: P.navy }}>{monthLabel}</div>
-                    <div style={{ fontFamily: bodyStack, fontSize: 12, color: P.textLight, textTransform: "uppercase", letterSpacing: 1 }}>Choose a day</div>
-                  </div>
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, minmax(0, 1fr))', gap: 8, marginBottom: 8 }}>
-                    {["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map(label => (
-                      <div key={label} style={{ textAlign: 'center', fontFamily: bodyStack, fontSize: 11, fontWeight: 700, color: P.textLight, textTransform: 'uppercase', letterSpacing: 1 }}>{label}</div>
+          <div style={{ padding: 20, display: 'grid', gridTemplateColumns: 'minmax(0, 1.25fr) minmax(320px, 420px)', gap: 20, alignItems: 'start' }}>
+            <div style={{ border: `1px solid ${P.divider}`, borderRadius: 20, padding: 20, background: P.white }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14, gap: 12, flexWrap: "wrap" }}>
+                <div style={{ fontFamily: fontStack, fontSize: 28, fontWeight: 700, color: P.navy }}>{monthLabel}</div>
+                <div style={{ fontFamily: bodyStack, fontSize: 12, color: P.textLight, textTransform: "uppercase", letterSpacing: 1 }}>Choose a day</div>
+              </div>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, minmax(0, 1fr))', gap: 8, marginBottom: 8 }}>
+                {["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map(label => (
+                  <div key={label} style={{ textAlign: 'center', fontFamily: bodyStack, fontSize: 11, fontWeight: 700, color: P.textLight, textTransform: 'uppercase', letterSpacing: 1 }}>{label}</div>
+                ))}
+              </div>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, minmax(0, 1fr))', gap: 6, marginBottom: 20 }}>
+                {calendarCells.map((day, index) => day ? (
+                  <button
+                    key={day}
+                    onClick={() => { setSelectedDate(day); setSelectedTime(null); }}
+                    style={{ aspectRatio: '1 / 1', borderRadius: 12, border: selectedDate === day ? `2px solid ${P.ocean}` : `1px solid ${P.divider}`, background: selectedDate === day ? P.oceanPale : P.white, color: P.navy, fontWeight: 700, fontSize: 15, cursor: 'pointer' }}
+                  >
+                    {day}
+                  </button>
+                ) : <div key={`blank-${index}`} />)}
+              </div>
+
+              <div style={{ borderTop: `1px solid ${P.divider}`, paddingTop: 18 }}>
+                <div style={{ fontFamily: bodyStack, fontSize: 12, fontWeight: 700, color: P.textLight, textTransform: 'uppercase', letterSpacing: 1, marginBottom: 10 }}>Choose time</div>
+                {!selectedDate ? (
+                  <div style={{ fontSize: 14, color: P.textLight }}>Choose a date first to unlock time slots.</div>
+                ) : (
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: 10 }}>
+                    {lessonTimes.map(time => (
+                      <button key={time} onClick={() => setSelectedTime(time)} style={{ padding: '12px 10px', borderRadius: 12, border: selectedTime === time ? `2px solid ${P.gold}` : `1px solid ${P.divider}`, background: selectedTime === time ? P.goldPale : P.white, color: P.navy, fontWeight: 700, cursor: 'pointer' }}>{time}</button>
                     ))}
                   </div>
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, minmax(0, 1fr))', gap: 6 }}>
-                    {calendarCells.map((day, index) => day ? (
-                      <button
-                        key={day}
-                        onClick={() => { setSelectedDate(day); setSelectedTime(null); }}
-                        style={{ aspectRatio: '1 / 1', borderRadius: 12, border: selectedDate === day ? `2px solid ${P.ocean}` : `1px solid ${P.divider}`, background: selectedDate === day ? P.oceanPale : P.white, color: P.navy, fontWeight: 700, fontSize: 15, cursor: 'pointer' }}
-                      >
-                        {day}
-                      </button>
-                    ) : <div key={`blank-${index}`} />)}
-                  </div>
-                </div>
-
-                <div style={{ position: 'absolute', top: 0, right: 0, width: 320, opacity: selectedDate ? 1 : 0, transform: selectedDate ? 'translateX(0)' : 'translateX(24px)', transition: 'opacity 280ms ease, transform 360ms ease', pointerEvents: selectedDate ? 'auto' : 'none', visibility: selectedDate ? 'visible' : 'hidden' }}>
-                  <button onClick={() => { setSelectedDate(null); setSelectedTime(null); setClientSecret(""); }} style={{ background: 'none', border: 'none', padding: 0, marginBottom: 14, color: P.ocean, fontWeight: 700, cursor: 'pointer' }}>← Back to calendar</button>
-                  <div style={{ marginBottom: 18 }}>
-                    <div style={{ fontFamily: bodyStack, fontSize: 12, fontWeight: 700, color: P.textLight, textTransform: 'uppercase', letterSpacing: 1, marginBottom: 10 }}>Choose time</div>
-                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 10 }}>
-                      {lessonTimes.map(time => (
-                        <button key={time} onClick={() => setSelectedTime(time)} style={{ padding: '12px 10px', borderRadius: 12, border: selectedTime === time ? `2px solid ${P.gold}` : `1px solid ${P.divider}`, background: selectedTime === time ? P.goldPale : P.white, color: P.navy, fontWeight: 700, cursor: 'pointer' }}>{time}</button>
-                      ))}
-                    </div>
-                  </div>
-                </div>
+                )}
               </div>
+            </div>
 
-              <div style={{ border: `1px solid ${P.divider}`, borderRadius: 20, padding: 20, background: P.warmWhite }}>
+            <div style={{ border: `1px solid ${P.divider}`, borderRadius: 20, padding: 20, background: P.warmWhite, position: 'sticky', top: 88 }}>
                 <div style={{ fontFamily: bodyStack, fontSize: 12, fontWeight: 700, color: P.textLight, textTransform: 'uppercase', letterSpacing: 1, marginBottom: 12 }}>Booking summary</div>
                 <div style={{ display: 'grid', gap: 10, marginBottom: 18 }}>
                   <div><strong>Package:</strong> {summary.packageName}</div>
                   <div><strong>Location:</strong> {summary.location}</div>
                   <div><strong>Date:</strong> {summary.dateLabel || 'Choose a date'}</div>
                   <div><strong>Time:</strong> {summary.time || 'Choose a time'}</div>
+                  <div><strong>Base price:</strong> {summary.basePrice}</div>
+                  {summary.addOns.length ? <div><strong>Add-ons:</strong> {summary.addOns.map((item) => `${item.name} (${item.price})`).join(', ')}</div> : null}
+                  {summary.addOns.length ? <div><strong>Add-on subtotal:</strong> {summary.addOnSubtotal}</div> : null}
+                  {summary.bundleDiscount ? <div><strong>Bundle discount:</strong> {summary.bundleDiscount}</div> : null}
                   <div><strong>Total:</strong> {summary.price}</div>
                 </div>
+
+                <div style={{ marginBottom: 18 }}>
+                  <div style={{ fontFamily: bodyStack, fontSize: 12, fontWeight: 700, color: P.textLight, textTransform: 'uppercase', letterSpacing: 1, marginBottom: 10 }}>Boost your order</div>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 10 }}>
+                    {addOnOptions.map((item) => {
+                      const active = selectedAddOns.includes(item.id);
+                      return (
+                        <button
+                          key={item.id}
+                          type="button"
+                          onClick={() => setSelectedAddOns((current) => active ? current.filter((id) => id !== item.id) : [...current, item.id])}
+                          style={{ padding: '12px 10px', borderRadius: 12, border: active ? `2px solid ${P.ocean}` : `1px solid ${P.divider}`, background: active ? P.oceanPale : P.white, color: P.navy, fontWeight: 700, cursor: 'pointer', textAlign: 'left', position: 'relative' }}
+                        >
+                          <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 10 }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0, flex: 1 }}>
+                              <div style={{ width: 42, height: 42, borderRadius: 12, background: P.sand, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 22, flexShrink: 0 }}>{item.image}</div>
+                              <div style={{ minWidth: 0 }}>
+                                <div>{active ? '✓ ' : '+ '}{item.name}</div>
+                                <div style={{ fontSize: 12, color: P.textLight, marginTop: 4 }}>{item.blurb}</div>
+                                <div style={{ fontSize: 12, color: P.textLight, marginTop: 4 }}>{item.price}</div>
+                              </div>
+                            </div>
+                            {item.popular ? <div style={{ background: P.gold, color: P.white, borderRadius: 999, padding: '4px 8px', fontSize: 10, fontWeight: 800, letterSpacing: 0.4, whiteSpace: 'nowrap', flexShrink: 0 }}>Most Popular</div> : null}
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {selectedAddOnItems.length >= 2 ? (
+                  <div style={{ marginBottom: 18, padding: 12, borderRadius: 12, background: P.seafoamPale, color: P.navy, fontSize: 13, fontWeight: 700 }}>
+                    Bundle applied: save $10 when you add 2+ extras.
+                  </div>
+                ) : null}
 
                 {!selectedDate || !selectedTime ? (
                   <div style={{ fontSize: 14, color: P.textLight }}>Pick your date and time to unlock payment.</div>
@@ -1441,7 +1499,6 @@ function SchedulePage() {
             </div>
           </div>
         </div>
-      </div>
     </>
   );
 }
