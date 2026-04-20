@@ -3,14 +3,14 @@ import { loadStripe } from "@stripe/stripe-js";
 import { Elements, PaymentElement, useElements, useStripe } from "@stripe/react-stripe-js";
 
 /*
-  FIRST WAVE CONFIDENCE — San Diego Beginner Surf Lessons
+  FIRST WAVE CONFIDENCE - San Diego Beginner Surf Lessons
   Full sales page / landing page following PRD Section 6.3
   
-  Design: "Coastal Luxury Calm" — warm, premium, inviting.
+  Design: "Coastal Luxury Calm" - warm, premium, inviting.
   Think high-end wellness retreat meets surf culture.
   Makes a nervous adult feel SAFE, not like entering a frat party.
   
-  Copy: Gary Halbert direct-response style — conversational, emotional,
+  Copy: Gary Halbert direct-response style - conversational, emotional,
   specific, story-driven. Voice of Customer language throughout.
   Belief installation mapped to each section per PRD.
 */
@@ -101,6 +101,37 @@ const css = `
     border-left: 3px solid ${P.ocean};
     font-style: italic; color: ${P.textMid};
   }
+  .fwc-scheduler-stage {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+    justify-content: center;
+  }
+  .fwc-calendar-panel {
+    width: min(760px, 100%);
+    transition: width 520ms cubic-bezier(0.22, 1, 0.36, 1), transform 520ms cubic-bezier(0.22, 1, 0.36, 1), padding 520ms cubic-bezier(0.22, 1, 0.36, 1), margin 520ms cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: width, transform;
+  }
+  .fwc-calendar-panel.is-compact {
+    width: 58%;
+    transform: scale(0.92);
+    transform-origin: top left;
+  }
+  .fwc-time-panel {
+    width: 0;
+    opacity: 0;
+    transform: translateX(24px);
+    overflow: hidden;
+    pointer-events: none;
+    transition: width 520ms cubic-bezier(0.22, 1, 0.36, 1), opacity 420ms ease, transform 520ms cubic-bezier(0.22, 1, 0.36, 1), padding 520ms cubic-bezier(0.22, 1, 0.36, 1), border-color 520ms ease;
+    will-change: width, opacity, transform;
+  }
+  .fwc-time-panel.is-visible {
+    width: 42%;
+    opacity: 1;
+    transform: translateX(0);
+    pointer-events: auto;
+  }
 `;
 
 // ─── NAV ───
@@ -185,7 +216,7 @@ function Hero({ onBook }) {
           <span style={{ fontStyle: "italic", color: P.gold }}>Surf Lesson</span>
           <br />
           <span style={{ fontSize: "0.55em", fontWeight: 400, letterSpacing: 0 }}>
-            — even if you've never touched a board before
+            even if you've never touched a board before
           </span>
         </h1>
 
@@ -312,7 +343,7 @@ function PainSection() {
             fontFamily: fontStack, fontSize: 26, fontWeight: 600,
             color: P.navy, lineHeight: 1.4, marginBottom: 16,
           }}>
-            If any of that sounds familiar —<br />
+            If any of that sounds familiar,<br />
             <span style={{ color: P.ocean, fontStyle: "italic" }}>you're in exactly the right place.</span>
           </p>
           <p style={{
@@ -383,7 +414,7 @@ function IntimidationGap() {
           fontFamily: bodyStack, fontSize: 17, color: P.textMid,
           lineHeight: 1.7, textAlign: "center", maxWidth: 600, margin: "0 auto",
         }}>
-          But here's the thing — it was never about your talent, your age, or your
+          But here's the thing: it was never about your talent, your age, or your
           fitness level. It was about the <em>lesson</em>. And we built ours
           to close that gap entirely.
         </p>
@@ -423,7 +454,7 @@ function MethodSection() {
             lineHeight: 1.6,
           }}>
             A beginner-first lesson structure that puts your confidence
-            before technique — because you can't learn if you don't feel safe first.
+            before technique, because you can't learn if you don't feel safe first.
           </p>
         </div>
 
@@ -442,7 +473,7 @@ function MethodSection() {
             },
             {
               step: "03", title: "Guided Wave Selection",
-              desc: "Your coach picks the right wave for you — not too big, not too small. They position your board, give you the signal, and stay close enough to guide you through every attempt.",
+              desc: "Your coach picks the right wave for you: not too big, not too small. They position your board, give you the signal, and stay close enough to guide you through every attempt.",
               icon: "🌊",
             },
             {
@@ -654,12 +685,12 @@ function Packages({ onBook }) {
     {
       name: "First Wave Group", sub: "The Perfect Start",
       price: "$89", unit: "per person",
-      details: ["4–6 students per instructor", "2-hour session", "All gear included", "Beach coaching + water time", "Best for: friends, families, budget-friendly intro"],
+      details: ["4-6 students per instructor", "2-hour session", "All gear included", "Beach coaching + water time", "Best for: friends, families, budget-friendly intro"],
       popular: false, color: P.ocean,
     },
     {
       name: "First Wave Private", sub: "Most Popular",
-      price: "$179", unit: "per session",
+      price: "$139", unit: "per session",
       details: ["1-on-1 with your coach", "90-minute session", "All gear included", "Maximum personal attention", "Best for: nervous beginners who want close coaching"],
       popular: true, color: P.ocean,
     },
@@ -756,7 +787,7 @@ function Packages({ onBook }) {
           border: `1px solid rgba(212,168,67,0.2)`,
         }}>
           <p style={{ fontFamily: bodyStack, fontSize: 14, color: P.textMid }}>
-            <strong style={{ color: P.gold }}>📸 Add pro photos for just $39</strong> — capture the moment you catch your first wave.
+            <strong style={{ color: P.gold }}>📸 Add pro photos for just $59</strong> - capture the moment you catch your first wave.
             Available at checkout.
           </p>
         </div>
@@ -771,15 +802,15 @@ function FAQ() {
   const faqs = [
     {
       q: "I'm not athletic at all. Can I really do this?",
-      a: "Absolutely. Most of our students would describe themselves the same way. Our method is designed for complete beginners — we start on the sand, move to shallow water, and progress at your pace. You don't need to be strong, fit, or coordinated. You just need to show up.",
+      a: "Absolutely. Most of our students would describe themselves the same way. Our method is designed for complete beginners: we start on the sand, move to shallow water, and progress at your pace. You don't need to be strong, fit, or coordinated. You just need to show up.",
     },
     {
       q: "What if I can't stand up?",
-      a: "Here's our honest answer: 94% of our students stand up at least once. But even if you're in the other 6%, you're still going to have an incredible time. The real win isn't perfection — it's the feeling of being out there, catching a wave, and leaving the beach with a story and a smile. That's what our guarantee is about.",
+      a: "Here's our honest answer: 94% of our students stand up at least once. But even if you're in the other 6%, you're still going to have an incredible time. The real win isn't perfection; it's the feeling of being out there, catching a wave, and leaving the beach with a story and a smile. That's what our guarantee is about.",
     },
     {
       q: "How big are the groups? Will I get ignored?",
-      a: "Our group lessons max out at 4–6 students per instructor. Our private lessons are 1-on-1. Either way, your coach stays in the water right beside you. You will not be left alone out there.",
+      a: "Our group lessons max out at 4-6 students per instructor. Our private lessons are 1-on-1. Either way, your coach stays in the water right beside you. You will not be left alone out there.",
     },
     {
       q: "I'm worried about the ocean. Is it safe?",
@@ -795,7 +826,7 @@ function FAQ() {
     },
     {
       q: "Is this just a tourist trap?",
-      a: "We get why you'd worry about that. Check our Google reviews — 4.9 stars from 500+ real students, most of them first-timers. We're a locally owned, instructor-led operation. No cattle-call groups. No bait-and-switch. Just patient coaching on the beach.",
+      a: "We get why you'd worry about that. Check our Google reviews: 4.9 stars from 500+ real students, most of them first-timers. We're a locally owned, instructor-led operation. No cattle-call groups. No bait-and-switch. Just patient coaching on the beach.",
     },
     {
       q: "What's your cancellation policy?",
@@ -897,7 +928,7 @@ function Guarantee() {
             lineHeight: 1.65, maxWidth: 480, margin: "0 auto",
           }}>
             If you don't feel <strong>safe, supported, and stoked</strong> by
-            the end of your lesson, we'll make it right — guaranteed.
+            the end of your lesson, we'll make it right. Guaranteed.
           </p>
           <p style={{
             fontFamily: bodyStack, fontSize: 14, color: P.textLight,
@@ -905,8 +936,8 @@ function Guarantee() {
           }}>
             This isn't a "stand up or your money back" gimmick. That kind of pressure
             is the opposite of what beginners need. This is our promise that your
-            emotional experience — feeling safe, feeling supported, feeling like you
-            belong out there — is our #1 priority.
+            emotional experience - feeling safe, feeling supported, feeling like you
+            belong out there - is our #1 priority.
           </p>
         </div>
       </div>
@@ -1038,59 +1069,75 @@ function BookingModal({ onClose }) {
       padding: 20,
     }}>
       <div onClick={e => e.stopPropagation()} style={{
-        background: P.white, borderRadius: 28, padding: 36,
-        maxWidth: 440, width: "100%", maxHeight: "85vh", overflowY: "auto",
-        boxShadow: "0 24px 80px rgba(0,0,0,0.2)",
+        background: `linear-gradient(180deg, ${P.white} 0%, ${P.warmWhite} 100%)`, borderRadius: 28, padding: 32,
+        maxWidth: 460, width: "100%", maxHeight: "85vh", overflowY: "auto",
+        boxShadow: "0 30px 90px rgba(15,43,60,0.18)", border: `1px solid rgba(15,43,60,0.06)`,
       }}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 24 }}>
-          <h3 style={{ fontFamily: fontStack, fontSize: 24, fontWeight: 700, color: P.navy }}>
-            Book Your Lesson
-          </h3>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 22, gap: 16 }}>
+          <div>
+            <div style={{ fontFamily: bodyStack, fontSize: 12, fontWeight: 700, color: P.textLight, textTransform: "uppercase", letterSpacing: 1.4, marginBottom: 6 }}>
+              Start here
+            </div>
+            <h3 style={{ fontFamily: fontStack, fontSize: 28, fontWeight: 700, color: P.navy, lineHeight: 1.1 }}>
+              Book your lesson
+            </h3>
+            <p style={{ fontFamily: bodyStack, fontSize: 14, color: P.textLight, marginTop: 8, lineHeight: 1.5 }}>
+              Choose your lesson type and beach, then continue to scheduling.
+            </p>
+          </div>
           <button onClick={onClose} style={{
-            background: "none", border: "none", fontSize: 24,
-            color: P.textLight, cursor: "pointer",
+            width: 40, height: 40, borderRadius: 999, border: `1px solid ${P.divider}`, background: P.white, fontSize: 22,
+            color: P.textLight, cursor: "pointer", flexShrink: 0,
           }}>×</button>
         </div>
 
-        {options.map(o => (
-          <div key={o.id} onClick={() => setSelected(o.id)} style={{
-            padding: 18, borderRadius: 14, marginBottom: 10, cursor: "pointer",
-            border: selected === o.id ? `2px solid ${P.ocean}` : `1px solid ${P.divider}`,
-            background: selected === o.id ? P.oceanPale : P.white,
-            transition: "all 0.2s",
-          }}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-              <div>
-                <div style={{ fontFamily: bodyStack, fontSize: 16, fontWeight: 700, color: P.navy }}>
-                  {o.name}
-                </div>
-                <div style={{ fontFamily: bodyStack, fontSize: 13, color: P.textLight }}>{o.sub}</div>
-              </div>
-              <div style={{ fontFamily: fontStack, fontSize: 22, fontWeight: 700, color: P.ocean }}>{o.price}</div>
-            </div>
+        <div style={{ marginBottom: 22 }}>
+          <div style={{ fontFamily: bodyStack, fontSize: 12, fontWeight: 700, color: P.textLight, textTransform: "uppercase", letterSpacing: 1.2, marginBottom: 10 }}>
+            Choose lesson
           </div>
-        ))}
+          <div style={{ display: 'grid', gap: 10 }}>
+            {options.map(o => (
+              <button key={o.id} type="button" onClick={() => setSelected(o.id)} style={{
+                padding: 18, borderRadius: 16, cursor: "pointer",
+                border: selected === o.id ? `2px solid ${P.ocean}` : `1px solid rgba(15,43,60,0.08)`,
+                background: selected === o.id ? 'linear-gradient(180deg, #F4FBFD 0%, #EDF7FA 100%)' : 'rgba(255,255,255,0.88)',
+                transition: "all 0.2s", textAlign: 'left', boxShadow: selected === o.id ? '0 10px 28px rgba(27,127,163,0.12)' : '0 6px 18px rgba(15,43,60,0.04)',
+              }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 14 }}>
+                  <div>
+                    <div style={{ fontFamily: bodyStack, fontSize: 16, fontWeight: 700, color: P.navy, marginBottom: 3 }}>
+                      {o.name}
+                    </div>
+                    <div style={{ fontFamily: bodyStack, fontSize: 13, color: P.textLight }}>{o.sub}</div>
+                  </div>
+                  <div style={{ textAlign: 'right' }}>
+                    <div style={{ fontFamily: "'DM Sans','Helvetica Neue','Helvetica',sans-serif", fontSize: 24, fontWeight: 800, color: P.ocean, letterSpacing: "-0.02em", lineHeight: 1 }}>{o.price}</div>
+                  </div>
+                </div>
+              </button>
+            ))}
+          </div>
+        </div>
 
-        {/* Order bump */}
         <div style={{
-          padding: 16, borderRadius: 14, marginTop: 8, marginBottom: 20,
-          background: P.goldPale, border: `1px solid rgba(212,168,67,0.2)`,
+          padding: 16, borderRadius: 16, marginBottom: 22,
+          background: 'linear-gradient(180deg, #FFF8EA 0%, #FDF3DE 100%)', border: `1px solid rgba(212,168,67,0.22)`,
         }}>
           <label style={{ display: "flex", gap: 12, cursor: "pointer", alignItems: "flex-start" }}>
-            <input type="checkbox" style={{ marginTop: 3, accentColor: P.gold }} />
+            <input type="checkbox" style={{ marginTop: 4, accentColor: P.gold }} />
             <div>
-              <div style={{ fontFamily: bodyStack, fontSize: 14, fontWeight: 700, color: P.navy }}>
-                📸 Add Pro Photos +$59
+              <div style={{ fontFamily: bodyStack, fontSize: 14, fontWeight: 700, color: P.navy, marginBottom: 4 }}>
+                Add Pro Photos +$59
               </div>
-              <div style={{ fontFamily: bodyStack, fontSize: 12, color: P.textLight }}>
-                Professional photos of your lesson delivered same day
+              <div style={{ fontFamily: bodyStack, fontSize: 12, color: P.textLight, lineHeight: 1.45 }}>
+                Professional lesson photos delivered the same day.
               </div>
             </div>
           </label>
         </div>
 
-        <div style={{ marginBottom: 20 }}>
-          <div style={{ fontFamily: bodyStack, fontSize: 12, fontWeight: 700, color: P.textLight, textTransform: "uppercase", letterSpacing: 1, marginBottom: 10 }}>
+        <div style={{ marginBottom: 24 }}>
+          <div style={{ fontFamily: bodyStack, fontSize: 12, fontWeight: 700, color: P.textLight, textTransform: "uppercase", letterSpacing: 1.2, marginBottom: 10 }}>
             Choose location
           </div>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 10 }}>
@@ -1099,13 +1146,14 @@ function BookingModal({ onClose }) {
                 key={location.id}
                 onClick={() => setSelectedLocation(location.id)}
                 style={{
-                  padding: "12px 10px",
-                  borderRadius: 12,
-                  border: selectedLocation === location.id ? `2px solid ${P.ocean}` : `1px solid ${P.divider}`,
-                  background: selectedLocation === location.id ? P.oceanPale : P.white,
+                  padding: "13px 10px",
+                  borderRadius: 14,
+                  border: selectedLocation === location.id ? `2px solid ${P.ocean}` : `1px solid rgba(15,43,60,0.08)`,
+                  background: selectedLocation === location.id ? 'linear-gradient(180deg, #F4FBFD 0%, #EDF7FA 100%)' : P.white,
                   color: P.navy,
                   fontWeight: 700,
                   cursor: "pointer",
+                  boxShadow: selectedLocation === location.id ? '0 8px 22px rgba(27,127,163,0.10)' : 'none',
                 }}
               >
                 {location.name}
@@ -1119,9 +1167,9 @@ function BookingModal({ onClose }) {
         </button>
         <p style={{
           fontFamily: bodyStack, fontSize: 12, color: P.textLight,
-          textAlign: "center", marginTop: 14,
+          textAlign: "center", marginTop: 14, lineHeight: 1.45,
         }}>
-          🛡️ Protected by the First Wave Promise guarantee
+          Protected by the First Wave Promise guarantee
         </p>
       </div>
     </div>
@@ -1340,6 +1388,41 @@ function SchedulePage() {
     },
   } : null, [clientSecret]);
 
+  const arrivalGuide = {
+    'Del Mar': {
+      meet: 'Meet us at the main beach entrance near the lifeguard tower at Del Mar City Beach. We recommend arriving 15 minutes early so we can get you fitted and comfortable before the lesson starts.',
+      parking: 'Best bet is the public beach parking lot nearby. On busier days, give yourself a little extra time to park.',
+    },
+    'Encinitas': {
+      meet: 'Meet us near the main beach access point in Encinitas, close to the lifeguard station. Arrive 15 minutes early so we can get you checked in and set up.',
+      parking: 'Street and paid beach parking are usually the easiest options. Weekends can fill up fast, so leave a little buffer.',
+    },
+    'La Jolla Shores': {
+      meet: 'Meet us near the main sand access by the lifeguard tower at La Jolla Shores. Please arrive 15 minutes early so we can get gear sorted before your start time.',
+      parking: 'Use the public beach lot if available, otherwise nearby street parking works well. Build in a few extra minutes during busy hours.',
+    },
+  };
+
+  const guide = arrivalGuide[summary.location] || arrivalGuide['Del Mar'];
+  const firstLessonFaq = [
+    {
+      q: 'What should I bring?',
+      a: 'Bring a swimsuit, towel, water, sunscreen, and dry clothes for after. We provide the surfboard, wetsuit, and coaching.',
+    },
+    {
+      q: 'What if I have never surfed before?',
+      a: 'That is exactly who this lesson is built for. We start on the sand, ease into shallow water, and coach you step by step.',
+    },
+    {
+      q: 'What if I am nervous?',
+      a: 'Totally normal. Most first-timers are. Your coach will keep things calm, patient, and beginner-friendly the whole time.',
+    },
+    {
+      q: 'How early should I arrive?',
+      a: 'Plan to arrive about 15 minutes early so we can meet you, get you fitted, and start relaxed instead of rushed.',
+    },
+  ];
+
   if (confirmation) {
     return (
       <>
@@ -1355,6 +1438,41 @@ function SchedulePage() {
                 <div><strong>Time:</strong> {summary.time}</div>
                 <div><strong>Payment:</strong> {summary.price}</div>
               </div>
+
+              <div style={{ background: 'linear-gradient(180deg, #F6FCFE 0%, #ECF7FA 100%)', border: `1px solid ${P.divider}`, borderRadius: 18, padding: 18, marginBottom: 16 }}>
+                <div style={{ fontFamily: bodyStack, fontSize: 12, fontWeight: 700, color: P.ocean, textTransform: 'uppercase', letterSpacing: 1.2, marginBottom: 10 }}>Where to meet</div>
+                <div style={{ fontSize: 14, color: P.textMid, lineHeight: 1.6, marginBottom: 10 }}>{guide.meet}</div>
+                <div style={{ fontSize: 13, color: P.textLight, lineHeight: 1.55 }}>{guide.parking}</div>
+              </div>
+
+              <div style={{ background: P.warmWhite, border: `1px solid ${P.divider}`, borderRadius: 18, padding: 18, marginBottom: 16 }}>
+                <div style={{ fontFamily: bodyStack, fontSize: 12, fontWeight: 700, color: P.textLight, textTransform: 'uppercase', letterSpacing: 1.2, marginBottom: 12 }}>What to bring</div>
+                <div style={{ display: 'grid', gap: 8 }}>
+                  {['Swimsuit', 'Towel', 'Water', 'Sunscreen', 'Dry clothes for after'].map((item) => (
+                    <div key={item} style={{ display: 'flex', gap: 10, alignItems: 'center', fontSize: 14, color: P.textMid }}>
+                      <span style={{ color: P.seafoam, fontWeight: 700 }}>✓</span>
+                      <span>{item}</span>
+                    </div>
+                  ))}
+                  <div style={{ display: 'flex', gap: 10, alignItems: 'center', fontSize: 14, color: P.textMid }}>
+                    <span style={{ color: P.seafoam, fontWeight: 700 }}>✓</span>
+                    <span>We provide the board, wetsuit, and coaching</span>
+                  </div>
+                </div>
+              </div>
+
+              <div style={{ background: P.white, border: `1px solid ${P.divider}`, borderRadius: 18, padding: 18, marginBottom: 18 }}>
+                <div style={{ fontFamily: bodyStack, fontSize: 12, fontWeight: 700, color: P.textLight, textTransform: 'uppercase', letterSpacing: 1.2, marginBottom: 12 }}>First lesson Q&A</div>
+                <div style={{ display: 'grid', gap: 14 }}>
+                  {firstLessonFaq.map((item) => (
+                    <div key={item.q}>
+                      <div style={{ fontSize: 14, fontWeight: 700, color: P.navy, marginBottom: 4 }}>{item.q}</div>
+                      <div style={{ fontSize: 14, color: P.textMid, lineHeight: 1.55 }}>{item.a}</div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
               <div style={{ fontSize: 13, color: P.textLight, marginBottom: 18 }}>Payment reference: {confirmation.paymentIntentId}</div>
               <a href="/" className="fwc-btn fwc-btn-primary" style={{ width: '100%', textDecoration: 'none', justifyContent: 'center' }}>Back to Home →</a>
             </div>
@@ -1396,107 +1514,143 @@ function SchedulePage() {
             <a href="/" style={{ color: P.textLight, textDecoration: "none", fontSize: 28, lineHeight: 1 }}>×</a>
           </div>
 
-          <div style={{ padding: 20, display: 'grid', gridTemplateColumns: 'minmax(0, 1.25fr) minmax(320px, 420px)', gap: 20, alignItems: 'start' }}>
-            <div style={{ border: `1px solid ${P.divider}`, borderRadius: 20, padding: 20, background: P.white }}>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14, gap: 12, flexWrap: "wrap" }}>
-                <div style={{ fontFamily: fontStack, fontSize: 28, fontWeight: 700, color: P.navy }}>{monthLabel}</div>
-                <div style={{ fontFamily: bodyStack, fontSize: 12, color: P.textLight, textTransform: "uppercase", letterSpacing: 1 }}>Choose a day</div>
-              </div>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, minmax(0, 1fr))', gap: 8, marginBottom: 8 }}>
-                {["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map(label => (
-                  <div key={label} style={{ textAlign: 'center', fontFamily: bodyStack, fontSize: 11, fontWeight: 700, color: P.textLight, textTransform: 'uppercase', letterSpacing: 1 }}>{label}</div>
-                ))}
-              </div>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, minmax(0, 1fr))', gap: 6, marginBottom: 20 }}>
-                {calendarCells.map((day, index) => day ? (
-                  <button
-                    key={day}
-                    onClick={() => { setSelectedDate(day); setSelectedTime(null); }}
-                    style={{ aspectRatio: '1 / 1', borderRadius: 12, border: selectedDate === day ? `2px solid ${P.ocean}` : `1px solid ${P.divider}`, background: selectedDate === day ? P.oceanPale : P.white, color: P.navy, fontWeight: 700, fontSize: 15, cursor: 'pointer' }}
-                  >
-                    {day}
-                  </button>
-                ) : <div key={`blank-${index}`} />)}
+          <div style={{ padding: 20, display: 'grid', gap: 20, alignItems: 'start' }}>
+            <div className="fwc-scheduler-stage">
+              <div className={`fwc-calendar-panel ${selectedDate ? 'is-compact' : ''}`} style={{ border: `1px solid ${P.divider}`, borderRadius: 20, padding: selectedDate ? 14 : 20, background: P.white, opacity: 1, margin: selectedDate ? '0' : '0 auto', flexShrink: 0 }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: selectedDate ? 10 : 14, gap: 12, flexWrap: "wrap", transition: 'all 0.3s ease' }}>
+                  <div style={{ fontFamily: fontStack, fontSize: 28, fontWeight: 700, color: P.navy, transition: 'all 0.3s ease' }}>{monthLabel}</div>
+                  <div style={{ fontFamily: bodyStack, fontSize: 12, color: selectedDate ? P.ocean : P.textLight, textTransform: "uppercase", letterSpacing: 1, transition: 'all 0.3s ease' }}>{selectedDate ? 'Date selected' : 'Choose a day'}</div>
+                </div>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, minmax(0, 1fr))', gap: 8, marginBottom: selectedDate ? 4 : 8, opacity: selectedDate ? 0.55 : 1, transition: 'all 0.3s ease' }}>
+                  {["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map(label => (
+                    <div key={label} style={{ textAlign: 'center', fontFamily: bodyStack, fontSize: 11, fontWeight: 700, color: P.textLight, textTransform: 'uppercase', letterSpacing: 1, transition: 'all 0.3s ease' }}>{label}</div>
+                  ))}
+                </div>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, minmax(0, 1fr))', gap: selectedDate ? 3 : 6, marginBottom: 0, transition: 'all 0.3s ease' }}>
+                  {calendarCells.map((day, index) => day ? (
+                    <button
+                      key={day}
+                      onClick={() => { setSelectedDate(day); setSelectedTime(null); }}
+                      style={{
+                        aspectRatio: '1 / 1',
+                        borderRadius: selectedDate ? 8 : 12,
+                        border: selectedDate === day ? `2px solid ${P.ocean}` : `1px solid ${P.divider}`,
+                        background: selectedDate === day ? P.oceanPale : P.white,
+                        color: P.navy,
+                        fontWeight: 700,
+                        fontSize: 15,
+                        cursor: 'pointer',
+                        minHeight: selectedDate ? 30 : 44,
+                        transform: selectedDate ? (selectedDate === day ? 'scale(1.02)' : 'scale(0.74)') : 'scale(1)',
+                        opacity: selectedDate ? (selectedDate === day ? 1 : 0.5) : 1,
+                        transition: 'all 0.3s ease'
+                      }}
+                    >
+                      {day}
+                    </button>
+                  ) : <div key={`blank-${index}`} />)}
+                </div>
               </div>
 
-              <div style={{ borderTop: `1px solid ${P.divider}`, paddingTop: 18 }}>
-                <div style={{ fontFamily: bodyStack, fontSize: 12, fontWeight: 700, color: P.textLight, textTransform: 'uppercase', letterSpacing: 1, marginBottom: 10 }}>Choose time</div>
-                {!selectedDate ? (
-                  <div style={{ fontSize: 14, color: P.textLight }}>Choose a date first to unlock time slots.</div>
-                ) : (
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: 10 }}>
+              <div className={`fwc-time-panel ${selectedDate ? 'is-visible' : ''}`} style={{ border: `1px solid ${P.divider}`, borderRadius: 20, padding: selectedDate ? 20 : 0, background: P.warmWhite, minHeight: '100%', flexShrink: 0 }}>
+                <div style={{ opacity: selectedDate ? 1 : 0, transition: 'opacity 240ms ease 120ms' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, marginBottom: 14, flexWrap: 'wrap' }}>
+                    <div style={{ fontFamily: bodyStack, fontSize: 12, fontWeight: 700, color: P.textLight, textTransform: 'uppercase', letterSpacing: 1 }}>Choose time</div>
+                    <div style={{ fontFamily: bodyStack, fontSize: 12, fontWeight: 700, color: P.ocean }}>
+                      {selectedDate ? formatSelectedDate(selectedDate) : ''}
+                    </div>
+                  </div>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 12 }}>
                     {lessonTimes.map(time => (
-                      <button key={time} onClick={() => setSelectedTime(time)} style={{ padding: '12px 10px', borderRadius: 12, border: selectedTime === time ? `2px solid ${P.gold}` : `1px solid ${P.divider}`, background: selectedTime === time ? P.goldPale : P.white, color: P.navy, fontWeight: 700, cursor: 'pointer' }}>{time}</button>
+                      <button key={time} onClick={() => setSelectedTime(time)} style={{ padding: '18px 14px', minHeight: 72, borderRadius: 16, border: selectedTime === time ? `2px solid ${P.gold}` : `1px solid rgba(27,127,163,0.14)`, background: selectedTime === time ? P.goldPale : 'rgba(255,255,255,0.92)', color: P.navy, fontWeight: 700, fontSize: 16, cursor: 'pointer', boxShadow: selectedTime === time ? '0 14px 32px rgba(212,168,67,0.18)' : '0 10px 24px rgba(15,43,60,0.06)', transition: 'all 0.22s ease' }}>{time}</button>
                     ))}
                   </div>
-                )}
+                </div>
               </div>
             </div>
 
-            <div style={{ border: `1px solid ${P.divider}`, borderRadius: 20, padding: 20, background: P.warmWhite, position: 'sticky', top: 88 }}>
-                <div style={{ fontFamily: bodyStack, fontSize: 12, fontWeight: 700, color: P.textLight, textTransform: 'uppercase', letterSpacing: 1, marginBottom: 12 }}>Booking summary</div>
-                <div style={{ display: 'grid', gap: 10, marginBottom: 18 }}>
-                  <div><strong>Package:</strong> {summary.packageName}</div>
-                  <div><strong>Location:</strong> {summary.location}</div>
-                  <div><strong>Date:</strong> {summary.dateLabel || 'Choose a date'}</div>
-                  <div><strong>Time:</strong> {summary.time || 'Choose a time'}</div>
-                  <div><strong>Base price:</strong> {summary.basePrice}</div>
-                  {summary.addOns.length ? <div><strong>Add-ons:</strong> {summary.addOns.map((item) => `${item.name} (${item.price})`).join(', ')}</div> : null}
-                  {summary.addOns.length ? <div><strong>Add-on subtotal:</strong> {summary.addOnSubtotal}</div> : null}
-                  {summary.bundleDiscount ? <div><strong>Bundle discount:</strong> {summary.bundleDiscount}</div> : null}
-                  <div><strong>Total:</strong> {summary.price}</div>
+            <div style={{ border: `1px solid rgba(15,43,60,0.08)`, borderRadius: 24, padding: 24, background: `linear-gradient(180deg, ${P.warmWhite} 0%, ${P.cream} 100%)`, boxShadow: '0 14px 40px rgba(15,43,60,0.06)' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'end', gap: 16, marginBottom: 18, flexWrap: 'wrap' }}>
+                <div>
+                  <div style={{ fontFamily: bodyStack, fontSize: 12, fontWeight: 700, color: P.textLight, textTransform: 'uppercase', letterSpacing: 1.4, marginBottom: 6 }}>Booking summary</div>
+                  <div style={{ fontFamily: fontStack, fontSize: 28, color: P.navy, lineHeight: 1.1 }}>Your first wave</div>
                 </div>
-
-                <div style={{ marginBottom: 18 }}>
-                  <div style={{ fontFamily: bodyStack, fontSize: 12, fontWeight: 700, color: P.textLight, textTransform: 'uppercase', letterSpacing: 1, marginBottom: 10 }}>Boost your order</div>
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 10 }}>
-                    {addOnOptions.map((item) => {
-                      const active = selectedAddOns.includes(item.id);
-                      return (
-                        <button
-                          key={item.id}
-                          type="button"
-                          onClick={() => setSelectedAddOns((current) => active ? current.filter((id) => id !== item.id) : [...current, item.id])}
-                          style={{ padding: '12px 10px', borderRadius: 12, border: active ? `2px solid ${P.ocean}` : `1px solid ${P.divider}`, background: active ? P.oceanPale : P.white, color: P.navy, fontWeight: 700, cursor: 'pointer', textAlign: 'left', position: 'relative' }}
-                        >
-                          <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 10 }}>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0, flex: 1 }}>
-                              <div style={{ width: 42, height: 42, borderRadius: 12, background: P.sand, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 22, flexShrink: 0 }}>{item.image}</div>
-                              <div style={{ minWidth: 0 }}>
-                                <div>{active ? '✓ ' : '+ '}{item.name}</div>
-                                <div style={{ fontSize: 12, color: P.textLight, marginTop: 4 }}>{item.blurb}</div>
-                                <div style={{ fontSize: 12, color: P.textLight, marginTop: 4 }}>{item.price}</div>
-                              </div>
-                            </div>
-                            {item.popular ? <div style={{ background: P.gold, color: P.white, borderRadius: 999, padding: '4px 8px', fontSize: 10, fontWeight: 800, letterSpacing: 0.4, whiteSpace: 'nowrap', flexShrink: 0 }}>Most Popular</div> : null}
-                          </div>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                {selectedAddOnItems.length >= 2 ? (
-                  <div style={{ marginBottom: 18, padding: 12, borderRadius: 12, background: P.seafoamPale, color: P.navy, fontSize: 13, fontWeight: 700 }}>
-                    Bundle applied: save $10 when you add 2+ extras.
-                  </div>
-                ) : null}
-
-                {!selectedDate || !selectedTime ? (
-                  <div style={{ fontSize: 14, color: P.textLight }}>Pick your date and time to unlock payment.</div>
-                ) : isPreparingPayment ? (
-                  <div style={{ fontSize: 14, color: P.textLight }}>Preparing secure checkout...</div>
-                ) : paymentError ? (
-                  <div style={{ fontSize: 14, color: P.coral, fontWeight: 700 }}>{paymentError}</div>
-                ) : stripePromise && stripeOptions ? (
-                  <Elements stripe={stripePromise} options={stripeOptions}>
-                    <PaymentForm summary={summary} onSuccess={setConfirmation} />
-                  </Elements>
-                ) : (
-                  <div style={{ fontSize: 14, color: P.textLight }}>Loading payment form...</div>
-                )}
+                <div style={{ fontFamily: bodyStack, fontSize: 13, color: P.textLight }}>Secure checkout on this page</div>
               </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 12, marginBottom: 20 }}>
+                {[
+                  { label: 'Package', value: summary.packageName },
+                  { label: 'Location', value: summary.location },
+                  { label: 'Date', value: summary.dateLabel || 'Choose a date' },
+                  { label: 'Time', value: summary.time || 'Choose a time' },
+                ].map((item) => (
+                  <div key={item.label} style={{ background: 'rgba(255,255,255,0.85)', border: `1px solid ${P.divider}`, borderRadius: 16, padding: '14px 16px' }}>
+                    <div style={{ fontFamily: bodyStack, fontSize: 11, fontWeight: 700, color: P.textLight, textTransform: 'uppercase', letterSpacing: 1.2, marginBottom: 6 }}>{item.label}</div>
+                    <div style={{ fontFamily: bodyStack, fontSize: 15, fontWeight: 700, color: P.navy, lineHeight: 1.35 }}>{item.value}</div>
+                  </div>
+                ))}
+              </div>
+
+              <div style={{ marginBottom: 20 }}>
+                <div style={{ fontFamily: bodyStack, fontSize: 12, fontWeight: 700, color: P.textLight, textTransform: 'uppercase', letterSpacing: 1.4, marginBottom: 12 }}>Optional upgrades</div>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 12 }}>
+                  {addOnOptions.map((item) => {
+                    const active = selectedAddOns.includes(item.id);
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => setSelectedAddOns((current) => active ? current.filter((id) => id !== item.id) : [...current, item.id])}
+                        style={{ padding: '14px', borderRadius: 16, border: active ? `2px solid ${P.ocean}` : `1px solid rgba(15,43,60,0.08)`, background: active ? 'linear-gradient(180deg, #F6FCFE 0%, #ECF7FA 100%)' : 'rgba(255,255,255,0.9)', color: P.navy, cursor: 'pointer', textAlign: 'left', position: 'relative', boxShadow: active ? '0 10px 28px rgba(27,127,163,0.12)' : '0 8px 20px rgba(15,43,60,0.04)' }}
+                      >
+                        <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 10, marginBottom: 10 }}>
+                          <div style={{ width: 46, height: 46, borderRadius: 14, background: active ? P.oceanPale : P.sand, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 22, flexShrink: 0 }}>{item.image}</div>
+                          {item.popular ? <div style={{ background: P.gold, color: P.white, borderRadius: 999, padding: '4px 8px', fontSize: 10, fontWeight: 800, letterSpacing: 0.4, whiteSpace: 'nowrap', flexShrink: 0 }}>Popular</div> : null}
+                        </div>
+                        <div style={{ fontFamily: bodyStack, fontSize: 15, fontWeight: 700, color: P.navy, marginBottom: 4 }}>{active ? '✓ ' : '+ '}{item.name}</div>
+                        <div style={{ fontFamily: bodyStack, fontSize: 12, color: P.textLight, lineHeight: 1.45, marginBottom: 8 }}>{item.blurb}</div>
+                        <div style={{ fontFamily: bodyStack, fontSize: 13, fontWeight: 700, color: active ? P.ocean : P.textMid }}>{item.price}</div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div style={{ background: 'rgba(255,255,255,0.78)', border: `1px solid ${P.divider}`, borderRadius: 18, padding: 18, marginBottom: 20 }}>
+                <div style={{ display: 'grid', gap: 10 }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', gap: 16, fontFamily: bodyStack, fontSize: 15, color: P.textMid }}><span>Lesson</span><strong style={{ color: P.navy }}>{summary.basePrice}</strong></div>
+                  {summary.addOns.length ? <div style={{ display: 'flex', justifyContent: 'space-between', gap: 16, fontFamily: bodyStack, fontSize: 15, color: P.textMid }}><span>Add-ons</span><strong style={{ color: P.navy }}>{summary.addOnSubtotal}</strong></div> : null}
+                  {summary.bundleDiscount ? <div style={{ display: 'flex', justifyContent: 'space-between', gap: 16, fontFamily: bodyStack, fontSize: 15, color: P.seafoam }}><span>Bundle savings</span><strong>{summary.bundleDiscount}</strong></div> : null}
+                  <div style={{ height: 1, background: P.divider, margin: '2px 0' }} />
+                  <div style={{ display: 'flex', justifyContent: 'space-between', gap: 16, alignItems: 'center' }}>
+                    <span style={{ fontFamily: bodyStack, fontSize: 14, fontWeight: 700, color: P.textLight, textTransform: 'uppercase', letterSpacing: 1.1 }}>Total</span>
+                    <strong style={{ fontFamily: fontStack, fontSize: 30, color: P.navy }}>{summary.price}</strong>
+                  </div>
+                </div>
+              </div>
+
+              {selectedAddOnItems.length >= 2 ? (
+                <div style={{ marginBottom: 18, padding: 14, borderRadius: 14, background: P.seafoamPale, color: P.navy, fontSize: 13, fontWeight: 700, border: '1px solid rgba(95,191,160,0.18)' }}>
+                  Bundle applied - save $10 when you add 2+ extras.
+                </div>
+              ) : null}
+
+              {!selectedDate || !selectedTime ? (
+                <div style={{ fontFamily: bodyStack, fontSize: 14, color: P.textLight, background: 'rgba(255,255,255,0.72)', border: `1px solid ${P.divider}`, borderRadius: 14, padding: '14px 16px' }}>Pick your date and time to unlock payment.</div>
+              ) : isPreparingPayment ? (
+                <div style={{ fontFamily: bodyStack, fontSize: 14, color: P.textLight, background: 'rgba(255,255,255,0.72)', border: `1px solid ${P.divider}`, borderRadius: 14, padding: '14px 16px' }}>Preparing secure checkout...</div>
+              ) : paymentError ? (
+                <div style={{ fontFamily: bodyStack, fontSize: 14, color: P.coral, fontWeight: 700, background: 'rgba(254,240,236,0.9)', border: '1px solid rgba(232,115,90,0.18)', borderRadius: 14, padding: '14px 16px' }}>{paymentError}</div>
+              ) : stripePromise && stripeOptions ? (
+                <Elements stripe={stripePromise} options={stripeOptions}>
+                  <PaymentForm summary={summary} onSuccess={setConfirmation} />
+                </Elements>
+              ) : (
+                <div style={{ fontFamily: bodyStack, fontSize: 14, color: P.textLight, background: 'rgba(255,255,255,0.72)', border: `1px solid ${P.divider}`, borderRadius: 14, padding: '14px 16px' }}>Loading payment form...</div>
+              )}
             </div>
+          </div>
           </div>
         </div>
     </>
