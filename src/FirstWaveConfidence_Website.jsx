@@ -612,21 +612,29 @@ function Testimonials() {
       name: "Sarah M.", tag: "First-timer, age 42", stars: 5,
       text: "I was SO nervous. I almost cancelled twice. But from the moment we met on the beach, I felt completely at ease. And then I actually stood up! My husband got a photo of me grinning like a kid. Best part of our entire San Diego trip.",
       objection: "Overcomes: fear of embarrassment",
+      avatar: "/testimonials/profile-1.jpg",
+      avatarPosition: "center 32%",
     },
     {
       name: "David & Jenny K.", tag: "Couple, first time", stars: 5,
       text: "We are NOT athletic people. Like, at all. But our instructor was so patient and made it feel like there was zero pressure. Jenny stood up on her third try. I took a few more. But we both left absolutely stoked.",
       objection: "Overcomes: not athletic enough",
+      avatar: "/testimonials/profile-2.jpg",
+      avatarPosition: "38% center",
     },
     {
       name: "Marcus T.", tag: "Solo traveler, age 55", stars: 5,
       text: "I figured I was too old for this. I almost just did a whale watching tour instead. But this was the best decision I made on my whole trip. The instructor made me feel like I belonged out there. Caught three waves.",
       objection: "Overcomes: too old",
+      avatar: "/testimonials/profile-3.jpg",
+      avatarPosition: "center",
     },
     {
       name: "Lauren B.", tag: "Bachelorette group of 6", stars: 5,
       text: "We booked this for my best friend's bachelorette. Half our group was terrified of the ocean. Every single one of us stood up at least once. The photos are UNREAL. Worth every single penny.",
       objection: "Overcomes: worth the money",
+      avatar: "/testimonials/profile-4.jpg",
+      avatarPosition: "center 32%",
     },
   ];
   return (
@@ -664,10 +672,27 @@ function Testimonials() {
                 "{r.text}"
               </p>
               <div style={{ borderTop: `1px solid ${P.divider}`, paddingTop: 14 }}>
-                <div style={{ fontFamily: bodyStack, fontSize: 14, fontWeight: 700, color: P.navy }}>
-                  {r.name}
+                <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 4 }}>
+                  <img
+                    src={r.avatar}
+                    alt={`${r.name} testimonial profile photo`}
+                    loading="lazy"
+                    width="24"
+                    height="24"
+                    style={{
+                      width: 24,
+                      height: 24,
+                      borderRadius: "50%",
+                      objectFit: "cover",
+                      objectPosition: r.avatarPosition || "center",
+                      flexShrink: 0,
+                    }}
+                  />
+                  <div style={{ fontFamily: bodyStack, fontSize: 14, fontWeight: 700, color: P.navy }}>
+                    {r.name}
+                  </div>
                 </div>
-                <div style={{ fontFamily: bodyStack, fontSize: 12, color: P.textLight }}>
+                <div style={{ fontFamily: bodyStack, fontSize: 12, color: P.textLight, paddingLeft: 32 }}>
                   {r.tag}
                 </div>
               </div>
