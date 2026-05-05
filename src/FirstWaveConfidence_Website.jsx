@@ -484,7 +484,8 @@ function MethodSection() {
             {
               step: "02", title: "Confidence-First Setup",
               desc: "We start in knee-deep water. Your coach is right beside you. You practice the pop-up where you can literally stand up and reset. It's designed to build muscle memory before the waves.",
-              icon: "🤝",
+              image: "/confidence-first-setup.png",
+              imageAlt: "Beginner surfer standing up with coach nearby in shallow water",
             },
             {
               step: "03", title: "Guided Wave Selection",
@@ -502,12 +503,25 @@ function MethodSection() {
               alignItems: "flex-start",
             }}>
               <div style={{
-                minWidth: 56, height: 56, borderRadius: 16,
-                background: "rgba(212,168,67,0.12)",
+                minWidth: s.image ? 88 : 56,
+                width: s.image ? 88 : 56,
+                height: s.image ? 88 : 56,
+                borderRadius: 16,
+                background: s.image ? "rgba(255,255,255,0.08)" : "rgba(212,168,67,0.12)",
                 display: "flex", alignItems: "center", justifyContent: "center",
                 fontSize: 28,
+                overflow: "hidden",
+                border: s.image ? "1px solid rgba(255,255,255,0.12)" : "none",
+                flexShrink: 0,
               }}>
-                {s.icon}
+                {s.image ? (
+                  <img
+                    src={s.image}
+                    alt={s.imageAlt || s.title}
+                    loading="lazy"
+                    style={{ width: "100%", height: "100%", objectFit: "cover" }}
+                  />
+                ) : s.icon}
               </div>
               <div>
                 <div style={{
