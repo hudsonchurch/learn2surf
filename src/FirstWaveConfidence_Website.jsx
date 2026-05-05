@@ -503,9 +503,9 @@ function MethodSection() {
               alignItems: "flex-start",
             }}>
               <div style={{
-                minWidth: s.image ? 88 : 56,
-                width: s.image ? 88 : 56,
-                height: s.image ? 88 : 56,
+                minWidth: s.image ? 148 : 56,
+                width: s.image ? 148 : 56,
+                height: s.image ? 148 : 56,
                 borderRadius: 16,
                 background: s.image ? "rgba(255,255,255,0.08)" : "rgba(212,168,67,0.12)",
                 display: "flex", alignItems: "center", justifyContent: "center",
