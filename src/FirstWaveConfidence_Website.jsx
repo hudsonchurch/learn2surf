@@ -319,15 +319,29 @@ function PainSection() {
           gap: 16, maxWidth: 720, margin: "0 auto 40px",
         }}>
           {[
-            { q: "What if I can't stand up at all and just look ridiculous?", icon: "😰" },
-            { q: "What if the instructor has a surf-bro attitude and I feel judged?", icon: "😬" },
-            { q: "What if it's just a crowded tourist trap and nobody actually pays attention to me?", icon: "😤" },
+            { q: "What if I can't stand up at all and just look ridiculous?", avatar: "/testimonials/profile-1.jpg", avatarPosition: "center 32%" },
+            { q: "What if the instructor has a surf-bro attitude and I feel judged?", avatar: "/testimonials/profile-2.jpg", avatarPosition: "38% center" },
+            { q: "What if it's just a crowded tourist trap and nobody actually pays attention to me?", avatar: "/testimonials/profile-3.jpg", avatarPosition: "center" },
           ].map((f, i) => (
             <div key={i} style={{
               background: P.white, borderRadius: 16, padding: 24,
               border: `1px solid ${P.divider}`,
             }}>
-              <span style={{ fontSize: 28 }}>{f.icon}</span>
+              <img
+                src={f.avatar}
+                alt="testimonial profile photo"
+                loading="lazy"
+                width="28"
+                height="28"
+                style={{
+                  width: 28,
+                  height: 28,
+                  borderRadius: "50%",
+                  objectFit: "cover",
+                  objectPosition: f.avatarPosition || "center",
+                  display: "block",
+                }}
+              />
               <p style={{
                 fontFamily: bodyStack, fontSize: 15, color: P.textMid,
                 lineHeight: 1.5, marginTop: 12, fontStyle: "italic",
