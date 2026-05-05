@@ -322,6 +322,7 @@ function PainSection() {
             { q: "What if I can't stand up at all and just look ridiculous?", avatar: "/testimonials/profile-1.jpg", avatarPosition: "center 32%" },
             { q: "What if the instructor has a surf-bro attitude and I feel judged?", avatar: "/testimonials/profile-2.jpg", avatarPosition: "38% center" },
             { q: "What if it's just a crowded tourist trap and nobody actually pays attention to me?", avatar: "/testimonials/profile-3.jpg", avatarPosition: "center" },
+            { q: "What if I'm totally out of shape and can't keep up with everyone else?", avatar: "/testimonials/profile-4.jpg", avatarPosition: "center 24%" },
           ].map((f, i) => (
             <div key={i} style={{
               background: P.white, borderRadius: 16, padding: 24,
