@@ -479,7 +479,8 @@ function MethodSection() {
             {
               step: "01", title: "Calm Beach Coaching",
               desc: "Before you touch the water, your coach walks you through everything on the sand. Simple pop-up cues. Board positioning. What waves look like. No rush, no pressure, no jargon.",
-              icon: "🏖️",
+              image: "/calm-beach-coaching.jpg",
+              imageAlt: "Surf coach teaching two beginners pop-up form on the sand",
             },
             {
               step: "02", title: "Confidence-First Setup",
