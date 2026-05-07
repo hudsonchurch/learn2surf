@@ -319,7 +319,7 @@ function PainSection() {
           gap: 16, maxWidth: 720, margin: "0 auto 40px",
         }}>
           {[
-            { q: "What if I can't stand up at all and just look ridiculous?", avatar: "/testimonials/profile-1.jpg", avatarPosition: "center 32%" },
+            { q: "What if I can't stand up at all and just look ridiculous?", avatar: "/testimonials/profile-3.jpg", avatarPosition: "center" },
             { q: "What if the instructor has a surf-bro attitude and I feel judged?", avatar: "/testimonials/profile-2.jpg", avatarPosition: "38% center" },
             { q: "What if it's just a crowded tourist trap and nobody actually pays attention to me?", avatar: "/testimonials/profile-3.jpg", avatarPosition: "center" },
             { q: "What if I'm totally out of shape and can't keep up with everyone else?", avatar: "/testimonials/profile-4.jpg", avatarPosition: "center 24%" },
@@ -1193,22 +1193,6 @@ function BookingModal({ onClose }) {
           </div>
         </div>
 
-        <div style={{
-          padding: 16, borderRadius: 16, marginBottom: 22,
-          background: 'linear-gradient(180deg, #FFF8EA 0%, #FDF3DE 100%)', border: `1px solid rgba(212,168,67,0.22)`,
-        }}>
-          <label style={{ display: "flex", gap: 12, cursor: "pointer", alignItems: "flex-start" }}>
-            <input type="checkbox" style={{ marginTop: 4, accentColor: P.gold }} />
-            <div>
-              <div style={{ fontFamily: bodyStack, fontSize: 14, fontWeight: 700, color: P.navy, marginBottom: 4 }}>
-                Add Pro Photos +$59
-              </div>
-              <div style={{ fontFamily: bodyStack, fontSize: 12, color: P.textLight, lineHeight: 1.45 }}>
-                Professional lesson photos delivered the same day.
-              </div>
-            </div>
-          </label>
-        </div>
 
         <div style={{ marginBottom: 24 }}>
           <div style={{ fontFamily: bodyStack, fontSize: 12, fontWeight: 700, color: P.textLight, textTransform: "uppercase", letterSpacing: 1.2, marginBottom: 10 }}>
