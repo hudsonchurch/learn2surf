@@ -648,8 +648,8 @@ function Testimonials() {
       name: "Sarah M.", tag: "First-timer, age 42", stars: 5,
       text: "I was SO nervous. I almost cancelled twice. But from the moment we met on the beach, I felt completely at ease. And then I actually stood up! My husband got a photo of me grinning like a kid. Best part of our entire San Diego trip.",
       objection: "Overcomes: fear of embarrassment",
-      avatar: "/testimonials/profile-1.jpg",
-      avatarPosition: "center 32%",
+      avatar: "/testimonials/sarah-m-v2.jpg",
+      avatarPosition: "center",
     },
     {
       name: "David & Jenny K.", tag: "Couple, first time", stars: 5,
@@ -1007,7 +1007,7 @@ function Guarantee() {
             boxShadow: "0 16px 40px rgba(15,43,60,0.12)",
           }}>
             <img
-              src="/first-wave-promise.jpg"
+              src="/first-wave-promise-v2.jpg"
               alt="Happy first-time surfer after a supportive lesson"
               loading="lazy"
               style={{ width: "100%", height: 340, objectFit: "cover", display: "block" }}
