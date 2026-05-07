@@ -497,7 +497,8 @@ function MethodSection() {
             {
               step: "04", title: "Your First Real Wave",
               desc: "This is the moment. Your coach pushes you in at exactly the right time. The wave catches you. You pop up. And you feel something you'll never forget.",
-              icon: "🏄",
+              image: "/first-real-wave.jpg",
+              imageAlt: "Beginner surfer riding their first clean wave",
             },
           ].map((s, i) => (
             <div key={i} style={{
