@@ -491,7 +491,8 @@ function MethodSection() {
             {
               step: "03", title: "Guided Wave Selection",
               desc: "Your coach picks the right wave for you: not too big, not too small. They position your board, give you the signal, and stay close enough to guide you through every attempt.",
-              icon: "🌊",
+              image: "/guided-wave-selection.jpg",
+              imageAlt: "Beginner surfer riding a wave beside their coach",
             },
             {
               step: "04", title: "Your First Real Wave",
