@@ -587,27 +587,25 @@ function CoachSection() {
         }}>
           <div style={{
             background: `linear-gradient(135deg, ${P.oceanPale}, ${P.seafoamPale})`,
-            padding: "48px 32px", textAlign: "center",
+            padding: "0 0 32px", textAlign: "center",
           }}>
             <div style={{
-              width: 100, height: 100, borderRadius: "50%",
-              background: P.ocean, margin: "0 auto 16px",
-              display: "flex", alignItems: "center", justifyContent: "center",
-              boxShadow: `0 4px 24px rgba(27,127,163,0.3)`,
+              width: "100%",
+              height: 360,
               overflow: "hidden",
-              border: `3px solid ${P.white}`,
+              marginBottom: 22,
             }}>
               <img
                 src="/calm-local-coach.jpg"
                 alt="Calm Learn2Surf coach"
                 loading="lazy"
-                style={{ width: "100%", height: "100%", objectFit: "cover" }}
+                style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "center 25%" }}
               />
             </div>
-            <h3 style={{ fontFamily: fontStack, fontSize: 24, fontWeight: 700, color: P.navy }}>
+            <h3 style={{ fontFamily: fontStack, fontSize: 24, fontWeight: 700, color: P.navy, padding: "0 32px" }}>
               Your Calm Local Coach
             </h3>
-            <p style={{ fontFamily: bodyStack, fontSize: 14, color: P.textLight, marginTop: 4 }}>
+            <p style={{ fontFamily: bodyStack, fontSize: 14, color: P.textLight, marginTop: 4, padding: "0 32px" }}>
               Certified · CPR/Lifeguard Trained · 10+ Years in San Diego
             </p>
           </div>
@@ -1002,6 +1000,19 @@ function Guarantee() {
             emotional experience - feeling safe, feeling supported, feeling like you
             belong out there - is our #1 priority.
           </p>
+          <div style={{
+            marginTop: 24,
+            borderRadius: 22,
+            overflow: "hidden",
+            boxShadow: "0 16px 40px rgba(15,43,60,0.12)",
+          }}>
+            <img
+              src="/first-wave-promise.jpg"
+              alt="Happy first-time surfer after a supportive lesson"
+              loading="lazy"
+              style={{ width: "100%", height: 340, objectFit: "cover", display: "block" }}
+            />
+          </div>
         </div>
       </div>
     </section>
@@ -1288,32 +1299,36 @@ function PaymentForm({ summary, onSuccess }) {
 
   return (
     <form onSubmit={handleSubmit} style={{ marginTop: 18 }}>
-      <div style={{ display: "grid", gap: 12, marginBottom: 16 }}>
-        <input
-          value={customerName}
-          onChange={(e) => setCustomerName(e.target.value)}
-          placeholder="Full name"
-          style={{ padding: "14px 16px", borderRadius: 12, border: `1px solid ${P.divider}`, fontSize: 15 }}
-        />
-        <input
-          value={customerEmail}
-          onChange={(e) => setCustomerEmail(e.target.value)}
-          placeholder="Email address"
-          type="email"
-          style={{ padding: "14px 16px", borderRadius: 12, border: `1px solid ${P.divider}`, fontSize: 15 }}
-        />
+      <div style={{ marginBottom: 16 }}>
+        <div style={{ fontFamily: bodyStack, fontSize: 13, fontWeight: 700, color: P.textMid, textTransform: 'uppercase', letterSpacing: 1.1, marginBottom: 10 }}>Contact information</div>
+        <div style={{ display: "grid", gap: 12 }}>
+          <input
+            value={customerName}
+            onChange={(e) => setCustomerName(e.target.value)}
+            placeholder="Full name"
+            style={{ padding: "15px 16px", borderRadius: 12, border: `1px solid ${P.divider}`, fontSize: 16, background: P.white, color: P.navy }}
+          />
+          <input
+            value={customerEmail}
+            onChange={(e) => setCustomerEmail(e.target.value)}
+            placeholder="Email address"
+            type="email"
+            style={{ padding: "15px 16px", borderRadius: 12, border: `1px solid ${P.divider}`, fontSize: 16, background: P.white, color: P.navy }}
+          />
+        </div>
       </div>
 
-      <div style={{ border: `1px solid ${P.divider}`, borderRadius: 16, padding: 14, background: P.warmWhite }}>
+      <div style={{ fontFamily: bodyStack, fontSize: 13, fontWeight: 700, color: P.textMid, textTransform: 'uppercase', letterSpacing: 1.1, marginBottom: 10 }}>Payment details</div>
+      <div style={{ border: `1px solid ${P.divider}`, borderRadius: 16, padding: 16, background: P.white }}>
         <PaymentElement />
       </div>
 
       {errorMessage ? (
-        <div style={{ marginTop: 12, color: P.coral, fontSize: 14, fontWeight: 700 }}>{errorMessage}</div>
+        <div style={{ marginTop: 12, color: P.coral, fontSize: 15, fontWeight: 700, lineHeight: 1.5 }}>{errorMessage}</div>
       ) : null}
 
-      <button className="fwc-btn fwc-btn-primary" type="submit" disabled={!stripe || isSubmitting} style={{ width: "100%", fontSize: 17, marginTop: 16, opacity: !stripe || isSubmitting ? 0.7 : 1 }}>
-        {isSubmitting ? "Processing..." : `Pay ${summary.price} & Confirm →`}
+      <button className="fwc-btn fwc-btn-primary" type="submit" disabled={!stripe || isSubmitting} style={{ width: "100%", fontSize: 18, marginTop: 16, opacity: !stripe || isSubmitting ? 0.7 : 1, justifyContent: 'center' }}>
+        {isSubmitting ? "Processing..." : `Pay ${summary.price}`}
       </button>
     </form>
   );
@@ -1453,16 +1468,16 @@ function SchedulePage() {
 
   const arrivalGuide = {
     'Del Mar': {
-      meet: 'Meet us at the main beach entrance near the lifeguard tower at Del Mar City Beach. We recommend arriving 15 minutes early so we can get you fitted and comfortable before the lesson starts.',
-      parking: 'Best bet is the public beach parking lot nearby. On busier days, give yourself a little extra time to park.',
+      meet: 'Meet on the beach in front of the south entrance to Powerhouse Park, next to 1658 Coast Blvd, Del Mar, CA 92014. We recommend arriving 15 minutes early so we can get you fitted and comfortable before the lesson starts.',
+      parking: 'Use nearby public parking around Coast Blvd and Powerhouse Park, and give yourself a little extra time on busy beach days.',
     },
     'Encinitas': {
-      meet: 'Meet us near the main beach access point in Encinitas, close to the lifeguard station. Arrive 15 minutes early so we can get you checked in and set up.',
-      parking: 'Street and paid beach parking are usually the easiest options. Weekends can fill up fast, so leave a little buffer.',
+      meet: 'Meet on the south side of Moonlight Beach, west of I-5 on Encinitas Blvd, Encinitas, CA 92024. Arrive 15 minutes early so we can get you checked in and set up.',
+      parking: 'Moonlight Beach parking and nearby street parking are usually the easiest options. Weekends can fill up fast, so leave a little buffer.',
     },
     'La Jolla Shores': {
-      meet: 'Meet us near the main sand access by the lifeguard tower at La Jolla Shores. Please arrive 15 minutes early so we can get gear sorted before your start time.',
-      parking: 'Use the public beach lot if available, otherwise nearby street parking works well. Build in a few extra minutes during busy hours.',
+      meet: 'Meet in front of the lifeguard tower at La Jolla Shores, 8324 La Vereda. Please arrive 15 minutes early so we can get gear sorted before your start time.',
+      parking: 'Use the La Jolla Shores beach lot if available, otherwise nearby street parking works well. Build in a few extra minutes during busy hours.',
     },
   };
 
@@ -1491,10 +1506,10 @@ function SchedulePage() {
       <>
         <style>{css}</style>
         <div style={{ position: 'fixed', inset: 0, zIndex: 10001, background: 'rgba(15,43,60,0.42)', backdropFilter: 'blur(8px)', overflowY: 'auto', padding: 20 }}>
-            <div style={{ width: '100%', maxWidth: 560, margin: '0 auto', background: P.white, borderRadius: 24, overflow: 'hidden', boxShadow: '0 24px 70px rgba(0,0,0,0.18)', padding: 32 }}>
-              <div style={{ fontFamily: fontStack, fontSize: 32, fontWeight: 700, color: P.navy, marginBottom: 10 }}>You’re booked 🌊</div>
-              <div style={{ fontSize: 15, color: P.textLight, marginBottom: 20 }}>Your lesson is confirmed and your payment was processed on-page.</div>
-              <div style={{ display: 'grid', gap: 10, background: P.sand, borderRadius: 16, padding: 18, marginBottom: 20 }}>
+            <div style={{ width: '100%', maxWidth: 760, margin: '0 auto', background: P.white, borderRadius: 20, overflow: 'hidden', boxShadow: '0 18px 48px rgba(0,0,0,0.14)', padding: 32, border: `1px solid ${P.divider}` }}>
+              <div style={{ fontFamily: fontStack, fontSize: 30, fontWeight: 700, color: P.navy, marginBottom: 8 }}>Booking confirmed</div>
+              <div style={{ fontSize: 17, color: P.textMid, lineHeight: 1.55, marginBottom: 20 }}>Your lesson is confirmed and your payment was processed successfully.</div>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 12, background: '#F8FAFB', border: `1px solid ${P.divider}`, borderRadius: 16, padding: 20, marginBottom: 22 }}>
                 <div><strong>Package:</strong> {summary.packageName}</div>
                 <div><strong>Location:</strong> {summary.location}</div>
                 <div><strong>Date:</strong> {summary.dateLabel}</div>
