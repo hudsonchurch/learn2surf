@@ -593,10 +593,16 @@ function CoachSection() {
               width: 100, height: 100, borderRadius: "50%",
               background: P.ocean, margin: "0 auto 16px",
               display: "flex", alignItems: "center", justifyContent: "center",
-              fontSize: 44, color: P.white, fontFamily: fontStack, fontWeight: 700,
               boxShadow: `0 4px 24px rgba(27,127,163,0.3)`,
+              overflow: "hidden",
+              border: `3px solid ${P.white}`,
             }}>
-              🤙
+              <img
+                src="/calm-local-coach.jpg"
+                alt="Calm Learn2Surf coach"
+                loading="lazy"
+                style={{ width: "100%", height: "100%", objectFit: "cover" }}
+              />
             </div>
             <h3 style={{ fontFamily: fontStack, fontSize: 24, fontWeight: 700, color: P.navy }}>
               Your Calm Local Coach
