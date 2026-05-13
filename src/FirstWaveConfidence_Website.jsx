@@ -1126,9 +1126,9 @@ function BookingModal({ onClose }) {
     };
   }, []);
   const options = [
-    { id: "group", name: "Group Lesson", price: "$89/person", sub: "4-6 students" },
-    { id: "private", name: "Private Lesson", price: "$139", sub: "1-on-1 coaching" },
-    { id: "vip", name: "Ultimate VIP", price: "$279", sub: "Private + premium extras" },
+    { id: "group", name: "Group Lesson", price: "$89/person", sub: "4-6 students, 2-hour lesson" },
+    { id: "private", name: "Private Lesson", price: "$139", sub: "1-on-1 coaching, 2-hour lesson" },
+    { id: "vip", name: "Ultimate VIP", price: "$279", sub: "Private + premium extras, 2-hour lesson" },
   ];
   const locationOptions = [
     { id: "del-mar", name: "Del Mar" },
@@ -1156,7 +1156,7 @@ function BookingModal({ onClose }) {
               Book your lesson
             </h3>
             <p style={{ fontFamily: bodyStack, fontSize: 14, color: P.textLight, marginTop: 8, lineHeight: 1.5 }}>
-              Choose your lesson type and beach, then continue to scheduling.
+              Choose your lesson type and beach, then continue to scheduling. Every lesson is 2 hours, so a 10:00 AM lesson runs until 12:00 PM.
             </p>
           </div>
           <button onClick={onClose} style={{
@@ -1535,7 +1535,10 @@ function SchedulePage() {
                 </div>
               </div>
 
-              <div style={{ fontSize: 13, color: P.textLight, marginBottom: 18 }}>Payment reference: {confirmation.paymentIntentId}</div>
+              <div style={{ background: P.sand, border: `1px solid ${P.divider}`, borderRadius: 16, padding: 16, marginBottom: 18, fontSize: 15, color: P.navy, lineHeight: 1.65 }}>
+                We sent you an email to the email you provided. If you received nothing, please email <a href="mailto:learn2surfsandiego@gmail.com" style={{ color: P.ocean, fontWeight: 700, textDecoration: 'none' }}>learn2surfsandiego@gmail.com</a>.
+              </div>
+              <div style={{ fontSize: 14, color: P.textMid, marginBottom: 18 }}>Payment reference: {confirmation.paymentIntentId}</div>
               <a href="/" className="fwc-btn fwc-btn-primary" style={{ width: '100%', textDecoration: 'none', justifyContent: 'center' }}>Back to Home →</a>
             </div>
         </div>
