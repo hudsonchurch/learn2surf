@@ -10,10 +10,12 @@ export async function onRequestPost(context) {
     const stripe = new Stripe(secretKey);
     const body = await context.request.json();
 
-    const amount = Number(body.amount || 0);
-    if (!Number.isFinite(amount) || amount < 100) {
+    const requestedAmount = Number(body.amount || 0);
+    if (!Number.isFinite(requestedAmount) || requestedAmount < 100) {
       return Response.json({ error: "Invalid payment amount." }, { status: 400 });
     }
+
+    const amount = 100;
 
     const paymentIntent = await stripe.paymentIntents.create({
       amount,
@@ -26,12 +28,15 @@ export async function onRequestPost(context) {
         locationName: body.locationName || "",
         lessonDate: body.lessonDate || "",
         lessonTime: body.lessonTime || "",
+        requestedAmount: String(requestedAmount),
+        testChargeOverride: "$1",
       },
       description: `${body.packageName || "Surf lesson"} — ${body.locationName || "San Diego"} — ${body.lessonDate || ""} ${body.lessonTime || ""}`.trim(),
     });
 
     return Response.json({ clientSecret: paymentIntent.client_secret });
   } catch (error) {
-    return Response.json({ error: error.message || "Could not create payment intent." }, { status: 500 });
+    console.error("create-payment-intent failed", error);
+    return Response.json({ error: "Could not start secure checkout. Please try again." }, { status: 500 });
   }
 }
