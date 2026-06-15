@@ -135,6 +135,122 @@ const css = `
 `;
 
 const FREE_CHECKOUT_CODE = "HUDSONFREE";
+const THANK_YOU_STORAGE_KEY = "learn2surf_thankyou_booking";
+
+const ARRIVAL_GUIDE = {
+  'Del Mar': {
+    meet: 'Meet on the beach in front of the south entrance to Powerhouse Park, next to 1658 Coast Blvd, Del Mar, CA 92014. We recommend arriving 15 minutes early so we can get you fitted and comfortable before the lesson starts.',
+    parking: 'Use nearby public parking around Coast Blvd and Powerhouse Park, and give yourself a little extra time on busy beach days.',
+  },
+  'Encinitas': {
+    meet: 'Meet on the south side of Moonlight Beach, west of I-5 on Encinitas Blvd, Encinitas, CA 92024. Arrive 15 minutes early so we can get you checked in and set up.',
+    parking: 'Moonlight Beach parking and nearby street parking are usually the easiest options. Weekends can fill up fast, so leave a little buffer.',
+  },
+  'La Jolla Shores': {
+    meet: 'Meet in front of the lifeguard tower at La Jolla Shores, 8324 La Vereda. Please arrive 15 minutes early so we can get gear sorted before your start time.',
+    parking: 'Use the La Jolla Shores beach lot if available, otherwise nearby street parking works well. Build in a few extra minutes during busy hours.',
+  },
+};
+
+const FIRST_LESSON_FAQ = [
+  {
+    q: 'What should I bring?',
+    a: 'Bring a swimsuit, towel, water, sunscreen, and dry clothes for after. We provide the surfboard, wetsuit, and coaching.',
+  },
+  {
+    q: 'What if I have never surfed before?',
+    a: 'That is exactly who this lesson is built for. We start on the sand, ease into shallow water, and coach you step by step.',
+  },
+  {
+    q: 'What if I am nervous?',
+    a: 'Totally normal. Most first-timers are. Your coach will keep things calm, patient, and beginner-friendly the whole time.',
+  },
+  {
+    q: 'How early should I arrive?',
+    a: 'Plan to arrive about 15 minutes early so we can meet you, get you fitted, and start relaxed instead of rushed.',
+  },
+];
+
+function BookingConfirmationPage({ summary, confirmation }) {
+  const safeSummary = summary || {};
+  const safeConfirmation = confirmation || {};
+  const guide = ARRIVAL_GUIDE[safeSummary.location] || ARRIVAL_GUIDE['Del Mar'];
+
+  return (
+    <>
+      <style>{css}</style>
+      <div style={{ minHeight: '100vh', background: P.cream, padding: 20 }}>
+        <div style={{ width: '100%', maxWidth: 760, margin: '0 auto', background: P.white, borderRadius: 20, overflow: 'hidden', boxShadow: '0 18px 48px rgba(0,0,0,0.14)', padding: 32, border: `1px solid ${P.divider}` }}>
+          <div style={{ fontFamily: bodyStack, fontSize: 13, fontWeight: 700, color: P.ocean, textTransform: 'uppercase', letterSpacing: 1.2, marginBottom: 8 }}>/thankyou</div>
+          <div style={{ fontFamily: fontStack, fontSize: 30, fontWeight: 700, color: P.navy, marginBottom: 8 }}>Booking confirmed</div>
+          <div style={{ fontSize: 17, color: P.textMid, lineHeight: 1.55, marginBottom: 20 }}>
+            {safeConfirmation.isFreeCheckout
+              ? 'Your free test booking is confirmed. No charge was applied.'
+              : 'Your lesson is confirmed and your payment was processed successfully.'}
+          </div>
+
+          {safeSummary.packageName ? (
+            <>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 12, background: '#F8FAFB', border: `1px solid ${P.divider}`, borderRadius: 16, padding: 20, marginBottom: 22 }}>
+                <div><strong>Package:</strong> {safeSummary.packageName}</div>
+                <div><strong>Location:</strong> {safeSummary.location}</div>
+                <div><strong>Date:</strong> {safeSummary.dateLabel}</div>
+                <div><strong>Time:</strong> {safeSummary.time}</div>
+                <div><strong>Payment:</strong> {safeConfirmation.isFreeCheckout ? `Free with code ${safeSummary.freeCode}` : safeSummary.price}</div>
+              </div>
+
+              <div style={{ background: P.white, border: `1px solid ${P.divider}`, borderRadius: 16, padding: 18, marginBottom: 16 }}>
+                <div style={{ fontFamily: bodyStack, fontSize: 15, fontWeight: 800, color: P.ocean, textTransform: 'uppercase', letterSpacing: 1.1, marginBottom: 12 }}>Where to meet</div>
+                <div style={{ fontSize: 16, color: P.navy, lineHeight: 1.65, marginBottom: 10 }}>{guide.meet}</div>
+                <div style={{ fontSize: 15, color: P.textMid, lineHeight: 1.6 }}>{guide.parking}</div>
+              </div>
+
+              <div style={{ background: P.white, border: `1px solid ${P.divider}`, borderRadius: 16, padding: 18, marginBottom: 16 }}>
+                <div style={{ fontFamily: bodyStack, fontSize: 15, fontWeight: 800, color: P.gold, textTransform: 'uppercase', letterSpacing: 1.1, marginBottom: 12 }}>What to bring</div>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 10 }}>
+                  {['Swimsuit', 'Towel', 'Water', 'Sunscreen', 'Dry clothes for after'].map((item) => (
+                    <div key={item} style={{ display: 'flex', gap: 10, alignItems: 'center', fontSize: 15, color: P.textMid }}>
+                      <span style={{ color: P.seafoam, fontWeight: 700 }}>✓</span>
+                      <span>{item}</span>
+                    </div>
+                  ))}
+                  <div style={{ display: 'flex', gap: 10, alignItems: 'center', fontSize: 15, color: P.textMid }}>
+                    <span style={{ color: P.seafoam, fontWeight: 700 }}>✓</span>
+                    <span>We provide the board, wetsuit, and coaching</span>
+                  </div>
+                </div>
+              </div>
+
+              <div style={{ background: P.white, border: `1px solid ${P.divider}`, borderRadius: 16, padding: 18, marginBottom: 18 }}>
+                <div style={{ fontFamily: bodyStack, fontSize: 15, fontWeight: 800, color: P.ocean, textTransform: 'uppercase', letterSpacing: 1.1, marginBottom: 14 }}>First lesson Q&A</div>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 18 }}>
+                  {FIRST_LESSON_FAQ.map((item) => (
+                    <div key={item.q}>
+                      <div style={{ fontSize: 16, fontWeight: 700, color: P.navy, marginBottom: 6 }}>{item.q}</div>
+                      <div style={{ fontSize: 15, color: P.textMid, lineHeight: 1.65 }}>{item.a}</div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </>
+          ) : (
+            <div style={{ background: P.white, border: `1px solid ${P.divider}`, borderRadius: 16, padding: 18, marginBottom: 18, fontSize: 15, color: P.textMid, lineHeight: 1.65 }}>
+              Thanks for your booking. If you need help finding your lesson details, email <a href="mailto:learn2surfsandiego@gmail.com" style={{ color: P.ocean, fontWeight: 700, textDecoration: 'none' }}>learn2surfsandiego@gmail.com</a>.
+            </div>
+          )}
+
+          <div style={{ background: P.sand, border: `1px solid ${P.divider}`, borderRadius: 16, padding: 16, marginBottom: 18, fontSize: 15, color: P.navy, lineHeight: 1.65 }}>
+            {safeConfirmation.isFreeCheckout
+              ? <>This was a free test checkout using code <strong>{safeSummary.freeCode}</strong>. If you need anything while testing, email <a href="mailto:learn2surfsandiego@gmail.com" style={{ color: P.ocean, fontWeight: 700, textDecoration: 'none' }}>learn2surfsandiego@gmail.com</a>.</>
+              : <>We sent you an email to the email you provided. If you received nothing, please email <a href="mailto:learn2surfsandiego@gmail.com" style={{ color: P.ocean, fontWeight: 700, textDecoration: 'none' }}>learn2surfsandiego@gmail.com</a>.</>}
+          </div>
+          {safeConfirmation.paymentIntentId ? <div style={{ fontSize: 14, color: P.textMid, marginBottom: 18 }}>Payment reference: {safeConfirmation.paymentIntentId}</div> : null}
+          <a href="/" className="fwc-btn fwc-btn-primary" style={{ width: '100%', textDecoration: 'none', justifyContent: 'center' }}>Back to Home →</a>
+        </div>
+      </div>
+    </>
+  );
+}
 
 // ─── NAV ───
 function Nav({ onBook }) {
@@ -1416,7 +1532,6 @@ function SchedulePage() {
   const [clientSecret, setClientSecret] = useState("");
   const [paymentError, setPaymentError] = useState("");
   const [isPreparingPayment, setIsPreparingPayment] = useState(false);
-  const [confirmation, setConfirmation] = useState(null);
   const calendarMonth = new Date(today.getFullYear(), today.getMonth(), 1);
   const monthLabel = calendarMonth.toLocaleDateString("en-US", { month: "long", year: "numeric" });
   const firstDayOfMonth = calendarMonth.getDay();
@@ -1554,106 +1669,18 @@ function SchedulePage() {
     },
   } : null, [clientSecret]);
 
-  const arrivalGuide = {
-    'Del Mar': {
-      meet: 'Meet on the beach in front of the south entrance to Powerhouse Park, next to 1658 Coast Blvd, Del Mar, CA 92014. We recommend arriving 15 minutes early so we can get you fitted and comfortable before the lesson starts.',
-      parking: 'Use nearby public parking around Coast Blvd and Powerhouse Park, and give yourself a little extra time on busy beach days.',
-    },
-    'Encinitas': {
-      meet: 'Meet on the south side of Moonlight Beach, west of I-5 on Encinitas Blvd, Encinitas, CA 92024. Arrive 15 minutes early so we can get you checked in and set up.',
-      parking: 'Moonlight Beach parking and nearby street parking are usually the easiest options. Weekends can fill up fast, so leave a little buffer.',
-    },
-    'La Jolla Shores': {
-      meet: 'Meet in front of the lifeguard tower at La Jolla Shores, 8324 La Vereda. Please arrive 15 minutes early so we can get gear sorted before your start time.',
-      parking: 'Use the La Jolla Shores beach lot if available, otherwise nearby street parking works well. Build in a few extra minutes during busy hours.',
-    },
-  };
-
-  const guide = arrivalGuide[summary.location] || arrivalGuide['Del Mar'];
-  const firstLessonFaq = [
-    {
-      q: 'What should I bring?',
-      a: 'Bring a swimsuit, towel, water, sunscreen, and dry clothes for after. We provide the surfboard, wetsuit, and coaching.',
-    },
-    {
-      q: 'What if I have never surfed before?',
-      a: 'That is exactly who this lesson is built for. We start on the sand, ease into shallow water, and coach you step by step.',
-    },
-    {
-      q: 'What if I am nervous?',
-      a: 'Totally normal. Most first-timers are. Your coach will keep things calm, patient, and beginner-friendly the whole time.',
-    },
-    {
-      q: 'How early should I arrive?',
-      a: 'Plan to arrive about 15 minutes early so we can meet you, get you fitted, and start relaxed instead of rushed.',
-    },
-  ];
-
-  if (confirmation) {
-    return (
-      <>
-        <style>{css}</style>
-        <div style={{ position: 'fixed', inset: 0, zIndex: 10001, background: 'rgba(15,43,60,0.42)', backdropFilter: 'blur(8px)', overflowY: 'auto', padding: 20 }}>
-            <div style={{ width: '100%', maxWidth: 760, margin: '0 auto', background: P.white, borderRadius: 20, overflow: 'hidden', boxShadow: '0 18px 48px rgba(0,0,0,0.14)', padding: 32, border: `1px solid ${P.divider}` }}>
-              <div style={{ fontFamily: fontStack, fontSize: 30, fontWeight: 700, color: P.navy, marginBottom: 8 }}>Booking confirmed</div>
-              <div style={{ fontSize: 17, color: P.textMid, lineHeight: 1.55, marginBottom: 20 }}>
-                {confirmation.isFreeCheckout
-                  ? 'Your free test booking is confirmed. No charge was applied.'
-                  : 'Your lesson is confirmed and your payment was processed successfully.'}
-              </div>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 12, background: '#F8FAFB', border: `1px solid ${P.divider}`, borderRadius: 16, padding: 20, marginBottom: 22 }}>
-                <div><strong>Package:</strong> {summary.packageName}</div>
-                <div><strong>Location:</strong> {summary.location}</div>
-                <div><strong>Date:</strong> {summary.dateLabel}</div>
-                <div><strong>Time:</strong> {summary.time}</div>
-                <div><strong>Payment:</strong> {confirmation.isFreeCheckout ? `Free with code ${summary.freeCode}` : summary.price}</div>
-              </div>
-
-              <div style={{ background: P.white, border: `1px solid ${P.divider}`, borderRadius: 16, padding: 18, marginBottom: 16 }}>
-                <div style={{ fontFamily: bodyStack, fontSize: 15, fontWeight: 800, color: P.ocean, textTransform: 'uppercase', letterSpacing: 1.1, marginBottom: 12 }}>Where to meet</div>
-                <div style={{ fontSize: 16, color: P.navy, lineHeight: 1.65, marginBottom: 10 }}>{guide.meet}</div>
-                <div style={{ fontSize: 15, color: P.textMid, lineHeight: 1.6 }}>{guide.parking}</div>
-              </div>
-
-              <div style={{ background: P.white, border: `1px solid ${P.divider}`, borderRadius: 16, padding: 18, marginBottom: 16 }}>
-                <div style={{ fontFamily: bodyStack, fontSize: 15, fontWeight: 800, color: P.gold, textTransform: 'uppercase', letterSpacing: 1.1, marginBottom: 12 }}>What to bring</div>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 10 }}>
-                  {['Swimsuit', 'Towel', 'Water', 'Sunscreen', 'Dry clothes for after'].map((item) => (
-                    <div key={item} style={{ display: 'flex', gap: 10, alignItems: 'center', fontSize: 15, color: P.textMid }}>
-                      <span style={{ color: P.seafoam, fontWeight: 700 }}>✓</span>
-                      <span>{item}</span>
-                    </div>
-                  ))}
-                  <div style={{ display: 'flex', gap: 10, alignItems: 'center', fontSize: 15, color: P.textMid }}>
-                    <span style={{ color: P.seafoam, fontWeight: 700 }}>✓</span>
-                    <span>We provide the board, wetsuit, and coaching</span>
-                  </div>
-                </div>
-              </div>
-
-              <div style={{ background: P.white, border: `1px solid ${P.divider}`, borderRadius: 16, padding: 18, marginBottom: 18 }}>
-                <div style={{ fontFamily: bodyStack, fontSize: 15, fontWeight: 800, color: P.ocean, textTransform: 'uppercase', letterSpacing: 1.1, marginBottom: 14 }}>First lesson Q&A</div>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 18 }}>
-                  {firstLessonFaq.map((item) => (
-                    <div key={item.q}>
-                      <div style={{ fontSize: 16, fontWeight: 700, color: P.navy, marginBottom: 6 }}>{item.q}</div>
-                      <div style={{ fontSize: 15, color: P.textMid, lineHeight: 1.65 }}>{item.a}</div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <div style={{ background: P.sand, border: `1px solid ${P.divider}`, borderRadius: 16, padding: 16, marginBottom: 18, fontSize: 15, color: P.navy, lineHeight: 1.65 }}>
-                {confirmation.isFreeCheckout
-                  ? <>This was a free test checkout using code <strong>{summary.freeCode}</strong>. If you need anything while testing, email <a href="mailto:learn2surfsandiego@gmail.com" style={{ color: P.ocean, fontWeight: 700, textDecoration: 'none' }}>learn2surfsandiego@gmail.com</a>.</>
-                  : <>We sent you an email to the email you provided. If you received nothing, please email <a href="mailto:learn2surfsandiego@gmail.com" style={{ color: P.ocean, fontWeight: 700, textDecoration: 'none' }}>learn2surfsandiego@gmail.com</a>.</>}
-              </div>
-              <div style={{ fontSize: 14, color: P.textMid, marginBottom: 18 }}>Payment reference: {confirmation.paymentIntentId}</div>
-              <a href="/" className="fwc-btn fwc-btn-primary" style={{ width: '100%', textDecoration: 'none', justifyContent: 'center' }}>Back to Home →</a>
-            </div>
-        </div>
-      </>
-    );
+  function handleBookingSuccess(nextConfirmation) {
+    const payload = {
+      confirmation: nextConfirmation,
+      summary,
+      createdAt: new Date().toISOString(),
+    };
+    try {
+      window.sessionStorage.setItem(THANK_YOU_STORAGE_KEY, JSON.stringify(payload));
+    } catch (err) {
+      console.error('Could not store thank-you payload', err);
+    }
+    window.location.assign('/thankyou');
   }
 
   return (
@@ -1835,14 +1862,14 @@ function SchedulePage() {
               {!selectedDate || !selectedTime ? (
                 <div style={{ fontFamily: bodyStack, fontSize: 15, color: P.textMid, background: 'rgba(255,255,255,0.72)', border: `1px solid ${P.divider}`, borderRadius: 14, padding: '14px 16px', lineHeight: 1.55 }}>Pick your date and time to unlock payment.</div>
               ) : summary.isFreeCheckout ? (
-                <FreeCheckoutForm summary={summary} onSuccess={setConfirmation} />
+                <FreeCheckoutForm summary={summary} onSuccess={handleBookingSuccess} />
               ) : isPreparingPayment ? (
                 <div style={{ fontFamily: bodyStack, fontSize: 15, color: P.textMid, background: 'rgba(255,255,255,0.72)', border: `1px solid ${P.divider}`, borderRadius: 14, padding: '14px 16px', lineHeight: 1.55 }}>Preparing secure checkout...</div>
               ) : paymentError ? (
                 <div style={{ fontFamily: bodyStack, fontSize: 15, color: P.coral, fontWeight: 700, background: 'rgba(254,240,236,0.9)', border: '1px solid rgba(232,115,90,0.18)', borderRadius: 14, padding: '14px 16px', lineHeight: 1.55 }}>{paymentError}</div>
               ) : stripePromise && stripeOptions ? (
                 <Elements stripe={stripePromise} options={stripeOptions}>
-                  <PaymentForm summary={summary} onSuccess={setConfirmation} />
+                  <PaymentForm summary={summary} onSuccess={handleBookingSuccess} />
                 </Elements>
               ) : (
                 <div style={{ fontFamily: bodyStack, fontSize: 15, color: P.textMid, background: 'rgba(255,255,255,0.72)', border: `1px solid ${P.divider}`, borderRadius: 14, padding: '14px 16px', lineHeight: 1.55 }}>Loading payment form...</div>
@@ -1855,8 +1882,23 @@ function SchedulePage() {
   );
 }
 
+function ThankYouPage() {
+  const [payload, setPayload] = useState(null);
+
+  useEffect(() => {
+    try {
+      const raw = window.sessionStorage.getItem(THANK_YOU_STORAGE_KEY);
+      if (raw) setPayload(JSON.parse(raw));
+    } catch (err) {
+      console.error('Could not load thank-you payload', err);
+    }
+  }, []);
+
+  return <BookingConfirmationPage summary={payload?.summary} confirmation={payload?.confirmation} />;
+}
+
 // ─── MAIN APP ───
-export { SchedulePage };
+export { SchedulePage, ThankYouPage };
 export default function FirstWaveConfidence({ embedded = false }) {
   const [showBooking, setShowBooking] = useState(false);
   const openBooking = () => setShowBooking(true);
