@@ -134,6 +134,8 @@ const css = `
   }
 `;
 
+const FREE_CHECKOUT_CODE = "HUDSONFREE";
+
 // ─── NAV ───
 function Nav({ onBook }) {
   const [scrolled, setScrolled] = useState(false);
@@ -1318,6 +1320,66 @@ function PaymentForm({ summary, onSuccess }) {
   );
 }
 
+function FreeCheckoutForm({ summary, onSuccess }) {
+  const [customerName, setCustomerName] = useState("");
+  const [customerEmail, setCustomerEmail] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
+
+  function handleSubmit(e) {
+    e.preventDefault();
+    if (!customerName.trim() || !customerEmail.trim()) {
+      setErrorMessage("Enter your name and email to continue.");
+      return;
+    }
+    setIsSubmitting(true);
+    setErrorMessage("");
+    onSuccess({
+      name: customerName.trim(),
+      email: customerEmail.trim(),
+      paymentIntentId: `TEST-${summary.freeCode}`,
+      isFreeCheckout: true,
+    });
+    setIsSubmitting(false);
+  }
+
+  return (
+    <form onSubmit={handleSubmit} style={{ marginTop: 18 }}>
+      <div style={{ marginBottom: 16 }}>
+        <div style={{ fontFamily: bodyStack, fontSize: 13, fontWeight: 700, color: P.textMid, textTransform: 'uppercase', letterSpacing: 1.1, marginBottom: 10 }}>Contact information</div>
+        <div style={{ display: "grid", gap: 12 }}>
+          <input
+            value={customerName}
+            onChange={(e) => setCustomerName(e.target.value)}
+            placeholder="Full name"
+            style={{ padding: "15px 16px", borderRadius: 12, border: `1px solid ${P.divider}`, fontSize: 16, background: P.white, color: P.navy }}
+          />
+          <input
+            value={customerEmail}
+            onChange={(e) => setCustomerEmail(e.target.value)}
+            placeholder="Email address"
+            type="email"
+            style={{ padding: "15px 16px", borderRadius: 12, border: `1px solid ${P.divider}`, fontSize: 16, background: P.white, color: P.navy }}
+          />
+        </div>
+      </div>
+
+      <div style={{ background: '#F4FBF7', border: '1px solid rgba(95,191,160,0.2)', borderRadius: 16, padding: 16, color: P.navy, lineHeight: 1.6 }}>
+        <div style={{ fontFamily: bodyStack, fontSize: 13, fontWeight: 700, color: P.seafoam, textTransform: 'uppercase', letterSpacing: 1.1, marginBottom: 6 }}>Free test checkout</div>
+        <div style={{ fontSize: 15 }}>Code <strong>{summary.freeCode}</strong> is active. This booking will go through with <strong>no charge</strong> so you can test the rest of the flow.</div>
+      </div>
+
+      {errorMessage ? (
+        <div style={{ marginTop: 12, color: P.coral, fontSize: 15, fontWeight: 700, lineHeight: 1.5 }}>{errorMessage}</div>
+      ) : null}
+
+      <button className="fwc-btn fwc-btn-primary" type="submit" disabled={isSubmitting} style={{ width: "100%", fontSize: 18, marginTop: 16, opacity: isSubmitting ? 0.7 : 1, justifyContent: 'center' }}>
+        {isSubmitting ? "Processing..." : "Finish free test checkout"}
+      </button>
+    </form>
+  );
+}
+
 function SchedulePage() {
   const today = new Date();
 
@@ -1346,6 +1408,10 @@ function SchedulePage() {
   const [selectedDate, setSelectedDate] = useState(null);
   const [selectedTime, setSelectedTime] = useState(null);
   const [selectedAddOns, setSelectedAddOns] = useState(["photos"]);
+  const [promoInput, setPromoInput] = useState("");
+  const [appliedPromoCode, setAppliedPromoCode] = useState("");
+  const [promoMessage, setPromoMessage] = useState("");
+  const [promoError, setPromoError] = useState("");
   const [stripePromise, setStripePromise] = useState(null);
   const [clientSecret, setClientSecret] = useState("");
   const [paymentError, setPaymentError] = useState("");
@@ -1372,19 +1438,51 @@ function SchedulePage() {
   const addOnSubtotal = selectedAddOnItems.reduce((sum, item) => sum + item.amount, 0);
   const bundleDiscount = selectedAddOnItems.length >= 2 ? 1000 : 0;
   const totalAmount = selectedPackage.amount + addOnSubtotal - bundleDiscount;
-  const totalPrice = `$${(totalAmount / 100).toFixed(0)}`;
+  const freeCheckoutApplied = appliedPromoCode === FREE_CHECKOUT_CODE;
+  const freeCheckoutDiscount = freeCheckoutApplied ? totalAmount : 0;
+  const effectiveTotalAmount = freeCheckoutApplied ? 0 : totalAmount;
+  const totalPrice = `$${(effectiveTotalAmount / 100).toFixed(0)}`;
   const summary = useMemo(() => ({
     packageName: selectedPackage.name,
     basePrice: selectedPackage.price,
     price: totalPrice,
-    amount: totalAmount,
+    amount: effectiveTotalAmount,
     location: selectedLocation,
     addOns: selectedAddOnItems,
     addOnSubtotal: `$${(addOnSubtotal / 100).toFixed(0)}`,
     bundleDiscount: bundleDiscount ? `-$${(bundleDiscount / 100).toFixed(0)}` : null,
+    freeCode: freeCheckoutApplied ? appliedPromoCode : "",
+    freeCodeDiscount: freeCheckoutApplied ? `-$${(freeCheckoutDiscount / 100).toFixed(0)}` : null,
+    isFreeCheckout: freeCheckoutApplied,
     dateLabel: selectedDate ? formatSelectedDate(selectedDate) : "",
     time: selectedTime || "",
-  }), [selectedPackage, selectedLocation, selectedAddOnItems, addOnSubtotal, bundleDiscount, totalPrice, totalAmount, selectedDate, selectedTime]);
+  }), [selectedPackage, selectedLocation, selectedAddOnItems, addOnSubtotal, bundleDiscount, totalPrice, effectiveTotalAmount, freeCheckoutApplied, appliedPromoCode, freeCheckoutDiscount, selectedDate, selectedTime]);
+
+  function applyPromoCode() {
+    const normalized = promoInput.trim().toUpperCase();
+    if (!normalized) {
+      setAppliedPromoCode("");
+      setPromoMessage("");
+      setPromoError("Enter a code first.");
+      return;
+    }
+    if (normalized === FREE_CHECKOUT_CODE) {
+      setAppliedPromoCode(normalized);
+      setPromoMessage(`Code ${normalized} applied. Checkout is now free for testing.`);
+      setPromoError("");
+      return;
+    }
+    setAppliedPromoCode("");
+    setPromoMessage("");
+    setPromoError("That code is not valid.");
+  }
+
+  function removePromoCode() {
+    setAppliedPromoCode("");
+    setPromoInput("");
+    setPromoMessage("");
+    setPromoError("");
+  }
 
   useEffect(() => {
     let cancelled = false;
@@ -1409,6 +1507,12 @@ function SchedulePage() {
     async function createPaymentIntent() {
       if (!selectedDate || !selectedTime) {
         setClientSecret("");
+        return;
+      }
+      if (freeCheckoutApplied) {
+        setClientSecret("");
+        setPaymentError("");
+        setIsPreparingPayment(false);
         return;
       }
       setIsPreparingPayment(true);
@@ -1440,7 +1544,7 @@ function SchedulePage() {
     }
     createPaymentIntent();
     return () => { cancelled = true; };
-  }, [selectedDate, selectedTime, selectedPackage.id, selectedPackage.name, locationId, selectedLocation, totalAmount, bundleDiscount, addOnSignature]);
+  }, [selectedDate, selectedTime, selectedPackage.id, selectedPackage.name, locationId, selectedLocation, totalAmount, bundleDiscount, addOnSignature, freeCheckoutApplied]);
 
   const stripeOptions = useMemo(() => clientSecret ? {
     clientSecret,
@@ -1492,51 +1596,57 @@ function SchedulePage() {
         <div style={{ position: 'fixed', inset: 0, zIndex: 10001, background: 'rgba(15,43,60,0.42)', backdropFilter: 'blur(8px)', overflowY: 'auto', padding: 20 }}>
             <div style={{ width: '100%', maxWidth: 760, margin: '0 auto', background: P.white, borderRadius: 20, overflow: 'hidden', boxShadow: '0 18px 48px rgba(0,0,0,0.14)', padding: 32, border: `1px solid ${P.divider}` }}>
               <div style={{ fontFamily: fontStack, fontSize: 30, fontWeight: 700, color: P.navy, marginBottom: 8 }}>Booking confirmed</div>
-              <div style={{ fontSize: 17, color: P.textMid, lineHeight: 1.55, marginBottom: 20 }}>Your lesson is confirmed and your payment was processed successfully.</div>
+              <div style={{ fontSize: 17, color: P.textMid, lineHeight: 1.55, marginBottom: 20 }}>
+                {confirmation.isFreeCheckout
+                  ? 'Your free test booking is confirmed. No charge was applied.'
+                  : 'Your lesson is confirmed and your payment was processed successfully.'}
+              </div>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 12, background: '#F8FAFB', border: `1px solid ${P.divider}`, borderRadius: 16, padding: 20, marginBottom: 22 }}>
                 <div><strong>Package:</strong> {summary.packageName}</div>
                 <div><strong>Location:</strong> {summary.location}</div>
                 <div><strong>Date:</strong> {summary.dateLabel}</div>
                 <div><strong>Time:</strong> {summary.time}</div>
-                <div><strong>Payment:</strong> {summary.price}</div>
+                <div><strong>Payment:</strong> {confirmation.isFreeCheckout ? `Free with code ${summary.freeCode}` : summary.price}</div>
               </div>
 
-              <div style={{ background: 'linear-gradient(180deg, #F6FCFE 0%, #ECF7FA 100%)', border: `1px solid ${P.divider}`, borderRadius: 18, padding: 18, marginBottom: 16 }}>
-                <div style={{ fontFamily: bodyStack, fontSize: 12, fontWeight: 700, color: P.ocean, textTransform: 'uppercase', letterSpacing: 1.2, marginBottom: 10 }}>Where to meet</div>
-                <div style={{ fontSize: 14, color: P.textMid, lineHeight: 1.6, marginBottom: 10 }}>{guide.meet}</div>
-                <div style={{ fontSize: 13, color: P.textLight, lineHeight: 1.55 }}>{guide.parking}</div>
+              <div style={{ background: P.white, border: `1px solid ${P.divider}`, borderRadius: 16, padding: 18, marginBottom: 16 }}>
+                <div style={{ fontFamily: bodyStack, fontSize: 15, fontWeight: 800, color: P.ocean, textTransform: 'uppercase', letterSpacing: 1.1, marginBottom: 12 }}>Where to meet</div>
+                <div style={{ fontSize: 16, color: P.navy, lineHeight: 1.65, marginBottom: 10 }}>{guide.meet}</div>
+                <div style={{ fontSize: 15, color: P.textMid, lineHeight: 1.6 }}>{guide.parking}</div>
               </div>
 
-              <div style={{ background: P.warmWhite, border: `1px solid ${P.divider}`, borderRadius: 18, padding: 18, marginBottom: 16 }}>
-                <div style={{ fontFamily: bodyStack, fontSize: 12, fontWeight: 700, color: P.textLight, textTransform: 'uppercase', letterSpacing: 1.2, marginBottom: 12 }}>What to bring</div>
-                <div style={{ display: 'grid', gap: 8 }}>
+              <div style={{ background: P.white, border: `1px solid ${P.divider}`, borderRadius: 16, padding: 18, marginBottom: 16 }}>
+                <div style={{ fontFamily: bodyStack, fontSize: 15, fontWeight: 800, color: P.gold, textTransform: 'uppercase', letterSpacing: 1.1, marginBottom: 12 }}>What to bring</div>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 10 }}>
                   {['Swimsuit', 'Towel', 'Water', 'Sunscreen', 'Dry clothes for after'].map((item) => (
-                    <div key={item} style={{ display: 'flex', gap: 10, alignItems: 'center', fontSize: 14, color: P.textMid }}>
+                    <div key={item} style={{ display: 'flex', gap: 10, alignItems: 'center', fontSize: 15, color: P.textMid }}>
                       <span style={{ color: P.seafoam, fontWeight: 700 }}>✓</span>
                       <span>{item}</span>
                     </div>
                   ))}
-                  <div style={{ display: 'flex', gap: 10, alignItems: 'center', fontSize: 14, color: P.textMid }}>
+                  <div style={{ display: 'flex', gap: 10, alignItems: 'center', fontSize: 15, color: P.textMid }}>
                     <span style={{ color: P.seafoam, fontWeight: 700 }}>✓</span>
                     <span>We provide the board, wetsuit, and coaching</span>
                   </div>
                 </div>
               </div>
 
-              <div style={{ background: P.white, border: `1px solid ${P.divider}`, borderRadius: 18, padding: 18, marginBottom: 18 }}>
-                <div style={{ fontFamily: bodyStack, fontSize: 12, fontWeight: 700, color: P.textLight, textTransform: 'uppercase', letterSpacing: 1.2, marginBottom: 12 }}>First lesson Q&A</div>
-                <div style={{ display: 'grid', gap: 14 }}>
+              <div style={{ background: P.white, border: `1px solid ${P.divider}`, borderRadius: 16, padding: 18, marginBottom: 18 }}>
+                <div style={{ fontFamily: bodyStack, fontSize: 15, fontWeight: 800, color: P.ocean, textTransform: 'uppercase', letterSpacing: 1.1, marginBottom: 14 }}>First lesson Q&A</div>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 18 }}>
                   {firstLessonFaq.map((item) => (
                     <div key={item.q}>
-                      <div style={{ fontSize: 14, fontWeight: 700, color: P.navy, marginBottom: 4 }}>{item.q}</div>
-                      <div style={{ fontSize: 14, color: P.textMid, lineHeight: 1.55 }}>{item.a}</div>
+                      <div style={{ fontSize: 16, fontWeight: 700, color: P.navy, marginBottom: 6 }}>{item.q}</div>
+                      <div style={{ fontSize: 15, color: P.textMid, lineHeight: 1.65 }}>{item.a}</div>
                     </div>
                   ))}
                 </div>
               </div>
 
               <div style={{ background: P.sand, border: `1px solid ${P.divider}`, borderRadius: 16, padding: 16, marginBottom: 18, fontSize: 15, color: P.navy, lineHeight: 1.65 }}>
-                We sent you an email to the email you provided. If you received nothing, please email <a href="mailto:learn2surfsandiego@gmail.com" style={{ color: P.ocean, fontWeight: 700, textDecoration: 'none' }}>learn2surfsandiego@gmail.com</a>.
+                {confirmation.isFreeCheckout
+                  ? <>This was a free test checkout using code <strong>{summary.freeCode}</strong>. If you need anything while testing, email <a href="mailto:learn2surfsandiego@gmail.com" style={{ color: P.ocean, fontWeight: 700, textDecoration: 'none' }}>learn2surfsandiego@gmail.com</a>.</>
+                  : <>We sent you an email to the email you provided. If you received nothing, please email <a href="mailto:learn2surfsandiego@gmail.com" style={{ color: P.ocean, fontWeight: 700, textDecoration: 'none' }}>learn2surfsandiego@gmail.com</a>.</>}
               </div>
               <div style={{ fontSize: 14, color: P.textMid, marginBottom: 18 }}>Payment reference: {confirmation.paymentIntentId}</div>
               <a href="/" className="fwc-btn fwc-btn-primary" style={{ width: '100%', textDecoration: 'none', justifyContent: 'center' }}>Back to Home →</a>
@@ -1553,8 +1663,8 @@ function SchedulePage() {
         position: "fixed",
         inset: 0,
         zIndex: 10001,
-        background: "rgba(15,43,60,0.42)",
-        backdropFilter: "blur(8px)",
+        background: "rgba(15,43,60,0.34)",
+        backdropFilter: "blur(6px)",
         overflowY: "auto",
         overscrollBehavior: "contain",
         WebkitOverflowScrolling: "touch",
@@ -1562,24 +1672,25 @@ function SchedulePage() {
       }}>
         <div style={{
           width: "100%",
-          maxWidth: 1120,
+          maxWidth: 1240,
           margin: "0 auto",
           background: P.white,
-          borderRadius: 24,
-          boxShadow: "0 24px 70px rgba(0,0,0,0.18)",
+          borderRadius: 20,
+          boxShadow: "0 18px 48px rgba(0,0,0,0.14)",
+          border: `1px solid ${P.divider}`,
           maxHeight: "calc(100vh - 40px)",
           overflowY: "auto",
           overscrollBehavior: "contain",
         }}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "24px 28px", borderBottom: `1px solid ${P.divider}`, position: "sticky", top: 0, background: P.white, zIndex: 2 }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "22px 28px", borderBottom: `1px solid ${P.divider}`, position: "sticky", top: 0, background: P.white, zIndex: 2 }}>
             <div>
-              <div style={{ fontFamily: fontStack, fontSize: 30, fontWeight: 700, color: P.navy }}>Schedule & pay on-page</div>
-              <div style={{ fontFamily: bodyStack, fontSize: 14, color: P.textLight, marginTop: 6 }}>Choose your time, then pay without leaving the site.</div>
+              <div style={{ fontFamily: fontStack, fontSize: 28, fontWeight: 700, color: P.navy }}>Schedule and pay</div>
+              <div style={{ fontFamily: bodyStack, fontSize: 16, color: P.textMid, lineHeight: 1.5, marginTop: 6 }}>Choose a time, review your booking, and complete payment.</div>
             </div>
             <a href="/" style={{ color: P.textLight, textDecoration: "none", fontSize: 28, lineHeight: 1 }}>×</a>
           </div>
 
-          <div style={{ padding: 20, display: 'grid', gap: 20, alignItems: 'start' }}>
+          <div style={{ padding: 24, display: 'grid', gap: 24, alignItems: 'start' }}>
             <div className="fwc-scheduler-stage">
               <div className={`fwc-calendar-panel ${selectedDate ? 'is-compact' : ''}`} style={{ border: `1px solid ${P.divider}`, borderRadius: 20, padding: selectedDate ? 14 : 20, background: P.white, opacity: 1, margin: selectedDate ? '0' : '0 auto', flexShrink: 0 }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: selectedDate ? 10 : 14, gap: 12, flexWrap: "wrap", transition: 'all 0.3s ease' }}>
@@ -1634,13 +1745,13 @@ function SchedulePage() {
               </div>
             </div>
 
-            <div style={{ border: `1px solid rgba(15,43,60,0.08)`, borderRadius: 24, padding: 24, background: `linear-gradient(180deg, ${P.warmWhite} 0%, ${P.cream} 100%)`, boxShadow: '0 14px 40px rgba(15,43,60,0.06)' }}>
+            <div style={{ border: `1px solid ${P.divider}`, borderRadius: 20, padding: 28, background: '#FBFCFC', boxShadow: '0 8px 24px rgba(15,43,60,0.04)' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'end', gap: 16, marginBottom: 18, flexWrap: 'wrap' }}>
                 <div>
-                  <div style={{ fontFamily: bodyStack, fontSize: 12, fontWeight: 700, color: P.textLight, textTransform: 'uppercase', letterSpacing: 1.4, marginBottom: 6 }}>Booking summary</div>
-                  <div style={{ fontFamily: fontStack, fontSize: 28, color: P.navy, lineHeight: 1.1 }}>Your first wave</div>
+                  <div style={{ fontFamily: bodyStack, fontSize: 15, fontWeight: 800, color: P.ocean, textTransform: 'uppercase', letterSpacing: 1.1, marginBottom: 6 }}>Booking summary</div>
+                  <div style={{ fontFamily: fontStack, fontSize: 32, color: P.navy, lineHeight: 1.1 }}>Review your lesson</div>
                 </div>
-                <div style={{ fontFamily: bodyStack, fontSize: 13, color: P.textLight }}>Secure checkout on this page</div>
+                <div style={{ fontFamily: bodyStack, fontSize: 16, color: P.gold, fontWeight: 700 }}>Secure checkout</div>
               </div>
 
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 12, marginBottom: 20 }}>
@@ -1650,15 +1761,15 @@ function SchedulePage() {
                   { label: 'Date', value: summary.dateLabel || 'Choose a date' },
                   { label: 'Time', value: summary.time || 'Choose a time' },
                 ].map((item) => (
-                  <div key={item.label} style={{ background: 'rgba(255,255,255,0.85)', border: `1px solid ${P.divider}`, borderRadius: 16, padding: '14px 16px' }}>
-                    <div style={{ fontFamily: bodyStack, fontSize: 11, fontWeight: 700, color: P.textLight, textTransform: 'uppercase', letterSpacing: 1.2, marginBottom: 6 }}>{item.label}</div>
-                    <div style={{ fontFamily: bodyStack, fontSize: 15, fontWeight: 700, color: P.navy, lineHeight: 1.35 }}>{item.value}</div>
+                  <div key={item.label} style={{ background: P.white, border: `1px solid ${P.divider}`, borderRadius: 14, padding: '14px 16px' }}>
+                    <div style={{ fontFamily: bodyStack, fontSize: 12, fontWeight: 700, color: P.textMid, textTransform: 'uppercase', letterSpacing: 1.1, marginBottom: 6 }}>{item.label}</div>
+                    <div style={{ fontFamily: bodyStack, fontSize: 17, fontWeight: 700, color: P.navy, lineHeight: 1.4 }}>{item.value}</div>
                   </div>
                 ))}
               </div>
 
               <div style={{ marginBottom: 20 }}>
-                <div style={{ fontFamily: bodyStack, fontSize: 12, fontWeight: 700, color: P.textLight, textTransform: 'uppercase', letterSpacing: 1.4, marginBottom: 12 }}>Optional upgrades</div>
+                <div style={{ fontFamily: bodyStack, fontSize: 15, fontWeight: 800, color: P.gold, textTransform: 'uppercase', letterSpacing: 1.1, marginBottom: 14 }}>Optional add-ons</div>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 12 }}>
                   {addOnOptions.map((item) => {
                     const active = selectedAddOns.includes(item.id);
@@ -1667,52 +1778,74 @@ function SchedulePage() {
                         key={item.id}
                         type="button"
                         onClick={() => setSelectedAddOns((current) => active ? current.filter((id) => id !== item.id) : [...current, item.id])}
-                        style={{ padding: '14px', borderRadius: 16, border: active ? `2px solid ${P.ocean}` : `1px solid rgba(15,43,60,0.08)`, background: active ? 'linear-gradient(180deg, #F6FCFE 0%, #ECF7FA 100%)' : 'rgba(255,255,255,0.9)', color: P.navy, cursor: 'pointer', textAlign: 'left', position: 'relative', boxShadow: active ? '0 10px 28px rgba(27,127,163,0.12)' : '0 8px 20px rgba(15,43,60,0.04)' }}
+                        style={{ padding: '14px', borderRadius: 14, border: active ? `2px solid ${P.ocean}` : `1px solid ${P.divider}`, background: P.white, color: P.navy, cursor: 'pointer', textAlign: 'left', position: 'relative', boxShadow: active ? '0 6px 18px rgba(27,127,163,0.08)' : 'none' }}
                       >
                         <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 10, marginBottom: 10 }}>
-                          <div style={{ width: 46, height: 46, borderRadius: 14, background: active ? P.oceanPale : P.sand, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 22, flexShrink: 0 }}>{item.image}</div>
+                          <div style={{ width: 46, height: 46, borderRadius: 12, background: active ? P.oceanPale : '#F3F5F6', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 22, flexShrink: 0 }}>{item.image}</div>
                           {item.popular ? <div style={{ background: P.gold, color: P.white, borderRadius: 999, padding: '4px 8px', fontSize: 10, fontWeight: 800, letterSpacing: 0.4, whiteSpace: 'nowrap', flexShrink: 0 }}>Popular</div> : null}
                         </div>
-                        <div style={{ fontFamily: bodyStack, fontSize: 15, fontWeight: 700, color: P.navy, marginBottom: 4 }}>{active ? '✓ ' : '+ '}{item.name}</div>
-                        <div style={{ fontFamily: bodyStack, fontSize: 12, color: P.textLight, lineHeight: 1.45, marginBottom: 8 }}>{item.blurb}</div>
-                        <div style={{ fontFamily: bodyStack, fontSize: 13, fontWeight: 700, color: active ? P.ocean : P.textMid }}>{item.price}</div>
+                        <div style={{ fontFamily: bodyStack, fontSize: 16, fontWeight: 700, color: P.navy, marginBottom: 6 }}>{active ? '✓ ' : '+ '}{item.name}</div>
+                        <div style={{ fontFamily: bodyStack, fontSize: 14, color: P.textMid, lineHeight: 1.55, marginBottom: 10 }}>{item.blurb}</div>
+                        <div style={{ fontFamily: bodyStack, fontSize: 15, fontWeight: 700, color: active ? P.ocean : P.textMid }}>{item.price}</div>
                       </button>
                     );
                   })}
                 </div>
               </div>
 
-              <div style={{ background: 'rgba(255,255,255,0.78)', border: `1px solid ${P.divider}`, borderRadius: 18, padding: 18, marginBottom: 20 }}>
+              <div style={{ background: P.white, border: `1px solid ${P.divider}`, borderRadius: 16, padding: 18, marginBottom: 20 }}>
                 <div style={{ display: 'grid', gap: 10 }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', gap: 16, fontFamily: bodyStack, fontSize: 15, color: P.textMid }}><span>Lesson</span><strong style={{ color: P.navy }}>{summary.basePrice}</strong></div>
-                  {summary.addOns.length ? <div style={{ display: 'flex', justifyContent: 'space-between', gap: 16, fontFamily: bodyStack, fontSize: 15, color: P.textMid }}><span>Add-ons</span><strong style={{ color: P.navy }}>{summary.addOnSubtotal}</strong></div> : null}
-                  {summary.bundleDiscount ? <div style={{ display: 'flex', justifyContent: 'space-between', gap: 16, fontFamily: bodyStack, fontSize: 15, color: P.seafoam }}><span>Bundle savings</span><strong>{summary.bundleDiscount}</strong></div> : null}
+                  <div style={{ display: 'flex', justifyContent: 'space-between', gap: 16, fontFamily: bodyStack, fontSize: 16, color: P.textMid }}><span>Lesson</span><strong style={{ color: P.navy }}>{summary.basePrice}</strong></div>
+                  {summary.addOns.length ? <div style={{ display: 'flex', justifyContent: 'space-between', gap: 16, fontFamily: bodyStack, fontSize: 16, color: P.textMid }}><span>Add-ons</span><strong style={{ color: P.navy }}>{summary.addOnSubtotal}</strong></div> : null}
+                  {summary.bundleDiscount ? <div style={{ display: 'flex', justifyContent: 'space-between', gap: 16, fontFamily: bodyStack, fontSize: 16, color: P.seafoam }}><span>Bundle savings</span><strong>{summary.bundleDiscount}</strong></div> : null}
+                  {summary.freeCodeDiscount ? <div style={{ display: 'flex', justifyContent: 'space-between', gap: 16, fontFamily: bodyStack, fontSize: 16, color: P.seafoam }}><span>Code {summary.freeCode}</span><strong>{summary.freeCodeDiscount}</strong></div> : null}
                   <div style={{ height: 1, background: P.divider, margin: '2px 0' }} />
                   <div style={{ display: 'flex', justifyContent: 'space-between', gap: 16, alignItems: 'center' }}>
-                    <span style={{ fontFamily: bodyStack, fontSize: 14, fontWeight: 700, color: P.textLight, textTransform: 'uppercase', letterSpacing: 1.1 }}>Total</span>
-                    <strong style={{ fontFamily: fontStack, fontSize: 30, color: P.navy }}>{summary.price}</strong>
+                    <span style={{ fontFamily: bodyStack, fontSize: 15, fontWeight: 700, color: P.textMid, textTransform: 'uppercase', letterSpacing: 1.1 }}>Total</span>
+                    <strong style={{ fontFamily: fontStack, fontSize: 34, color: P.navy }}>{summary.price}</strong>
                   </div>
                 </div>
               </div>
 
+              <div style={{ background: P.white, border: `1px solid ${P.divider}`, borderRadius: 16, padding: 18, marginBottom: 20 }}>
+                <div style={{ fontFamily: bodyStack, fontSize: 13, fontWeight: 700, color: P.textMid, textTransform: 'uppercase', letterSpacing: 1.1, marginBottom: 10 }}>Code</div>
+                <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+                  <input
+                    value={promoInput}
+                    onChange={(e) => setPromoInput(e.target.value.toUpperCase())}
+                    placeholder="Enter code"
+                    style={{ flex: '1 1 220px', minWidth: 0, padding: '14px 16px', borderRadius: 12, border: `1px solid ${P.divider}`, fontSize: 16, background: P.white, color: P.navy }}
+                  />
+                  {freeCheckoutApplied ? (
+                    <button type="button" className="fwc-btn fwc-btn-outline" onClick={removePromoCode} style={{ padding: '14px 22px' }}>Remove</button>
+                  ) : (
+                    <button type="button" className="fwc-btn fwc-btn-outline" onClick={applyPromoCode} style={{ padding: '14px 22px' }}>Apply</button>
+                  )}
+                </div>
+                {promoMessage ? <div style={{ marginTop: 10, color: P.seafoam, fontSize: 14, fontWeight: 700, lineHeight: 1.5 }}>{promoMessage}</div> : null}
+                {promoError ? <div style={{ marginTop: 10, color: P.coral, fontSize: 14, fontWeight: 700, lineHeight: 1.5 }}>{promoError}</div> : null}
+              </div>
+
               {selectedAddOnItems.length >= 2 ? (
-                <div style={{ marginBottom: 18, padding: 14, borderRadius: 14, background: P.seafoamPale, color: P.navy, fontSize: 13, fontWeight: 700, border: '1px solid rgba(95,191,160,0.18)' }}>
-                  Bundle applied - save $10 when you add 2+ extras.
+                <div style={{ marginBottom: 18, padding: 16, borderRadius: 14, background: '#F4FBF7', color: P.navy, fontSize: 15, fontWeight: 700, border: '1px solid rgba(95,191,160,0.18)' }}>
+                  Bundle applied. Save $10 when you add 2 or more extras.
                 </div>
               ) : null}
 
               {!selectedDate || !selectedTime ? (
-                <div style={{ fontFamily: bodyStack, fontSize: 14, color: P.textLight, background: 'rgba(255,255,255,0.72)', border: `1px solid ${P.divider}`, borderRadius: 14, padding: '14px 16px' }}>Pick your date and time to unlock payment.</div>
+                <div style={{ fontFamily: bodyStack, fontSize: 15, color: P.textMid, background: 'rgba(255,255,255,0.72)', border: `1px solid ${P.divider}`, borderRadius: 14, padding: '14px 16px', lineHeight: 1.55 }}>Pick your date and time to unlock payment.</div>
+              ) : summary.isFreeCheckout ? (
+                <FreeCheckoutForm summary={summary} onSuccess={setConfirmation} />
               ) : isPreparingPayment ? (
-                <div style={{ fontFamily: bodyStack, fontSize: 14, color: P.textLight, background: 'rgba(255,255,255,0.72)', border: `1px solid ${P.divider}`, borderRadius: 14, padding: '14px 16px' }}>Preparing secure checkout...</div>
+                <div style={{ fontFamily: bodyStack, fontSize: 15, color: P.textMid, background: 'rgba(255,255,255,0.72)', border: `1px solid ${P.divider}`, borderRadius: 14, padding: '14px 16px', lineHeight: 1.55 }}>Preparing secure checkout...</div>
               ) : paymentError ? (
-                <div style={{ fontFamily: bodyStack, fontSize: 14, color: P.coral, fontWeight: 700, background: 'rgba(254,240,236,0.9)', border: '1px solid rgba(232,115,90,0.18)', borderRadius: 14, padding: '14px 16px' }}>{paymentError}</div>
+                <div style={{ fontFamily: bodyStack, fontSize: 15, color: P.coral, fontWeight: 700, background: 'rgba(254,240,236,0.9)', border: '1px solid rgba(232,115,90,0.18)', borderRadius: 14, padding: '14px 16px', lineHeight: 1.55 }}>{paymentError}</div>
               ) : stripePromise && stripeOptions ? (
                 <Elements stripe={stripePromise} options={stripeOptions}>
                   <PaymentForm summary={summary} onSuccess={setConfirmation} />
                 </Elements>
               ) : (
-                <div style={{ fontFamily: bodyStack, fontSize: 14, color: P.textLight, background: 'rgba(255,255,255,0.72)', border: `1px solid ${P.divider}`, borderRadius: 14, padding: '14px 16px' }}>Loading payment form...</div>
+                <div style={{ fontFamily: bodyStack, fontSize: 15, color: P.textMid, background: 'rgba(255,255,255,0.72)', border: `1px solid ${P.divider}`, borderRadius: 14, padding: '14px 16px', lineHeight: 1.55 }}>Loading payment form...</div>
               )}
             </div>
           </div>
