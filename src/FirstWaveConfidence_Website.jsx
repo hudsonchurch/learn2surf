@@ -1231,18 +1231,10 @@ function Footer() {
   );
 }
 
-// ─── BOOKING MODAL ───
-function BookingModal({ onClose }) {
+// ─── BOOKING PAGE ───
+function BookingPage() {
   const [selected, setSelected] = useState("private");
   const [selectedLocation, setSelectedLocation] = useState("del-mar");
-
-  useEffect(() => {
-    const originalOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = originalOverflow;
-    };
-  }, []);
   const options = [
     { id: "group", name: "Group Lesson", price: "$89/person", sub: "4-6 students, 2-hour lesson" },
     { id: "private", name: "Private Lesson", price: "$139", sub: "1-on-1 coaching, 2-hour lesson" },
@@ -1254,15 +1246,12 @@ function BookingModal({ onClose }) {
     { id: "la-jolla-shores", name: "La Jolla Shores" },
   ];
   return (
-    <div onClick={onClose} style={{
-      position: "fixed", inset: 0, zIndex: 9999,
-      background: "rgba(15,43,60,0.6)", backdropFilter: "blur(8px)",
-      display: "flex", alignItems: "center", justifyContent: "center",
-      padding: 20,
-    }}>
-      <div onClick={e => e.stopPropagation()} style={{
+    <>
+      <style>{css}</style>
+      <div style={{ minHeight: '100vh', background: P.cream, padding: 20 }}>
+        <div style={{
         background: `linear-gradient(180deg, ${P.white} 0%, ${P.warmWhite} 100%)`, borderRadius: 28, padding: 32,
-        maxWidth: 460, width: "100%", maxHeight: "85vh", overflowY: "auto",
+        maxWidth: 460, width: "100%", maxHeight: "85vh", overflowY: "auto", margin: '0 auto',
         boxShadow: "0 30px 90px rgba(15,43,60,0.18)", border: `1px solid rgba(15,43,60,0.06)`,
       }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 22, gap: 16 }}>
@@ -1277,7 +1266,7 @@ function BookingModal({ onClose }) {
               Choose your lesson type and beach, then continue to scheduling. Every lesson is 2 hours, so a 10:00 AM lesson runs until 12:00 PM.
             </p>
           </div>
-          <button onClick={onClose} style={{
+          <button onClick={() => { window.location.href = "/"; }} style={{
             width: 40, height: 40, borderRadius: 999, border: `1px solid ${P.divider}`, background: P.white, fontSize: 22,
             color: P.textLight, cursor: "pointer", flexShrink: 0,
           }}>×</button>
@@ -1347,8 +1336,9 @@ function BookingModal({ onClose }) {
         }}>
           Protected by the First Wave Promise guarantee
         </p>
+        </div>
       </div>
-    </div>
+    </>
   );
 }
 
@@ -1898,10 +1888,9 @@ function ThankYouPage() {
 }
 
 // ─── MAIN APP ───
-export { SchedulePage, ThankYouPage };
+export { BookingPage, SchedulePage, ThankYouPage };
 export default function FirstWaveConfidence({ embedded = false }) {
-  const [showBooking, setShowBooking] = useState(false);
-  const openBooking = () => setShowBooking(true);
+  const openBooking = () => { window.location.href = '/booking'; };
 
   return (
     <>
@@ -1920,7 +1909,6 @@ export default function FirstWaveConfidence({ embedded = false }) {
         <Guarantee />
         <FinalCTA onBook={openBooking} />
         <Footer />
-        {showBooking && <BookingModal onClose={() => setShowBooking(false)} />}
       </div>
     </>
   );
