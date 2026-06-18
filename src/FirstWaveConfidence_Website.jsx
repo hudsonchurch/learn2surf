@@ -102,19 +102,19 @@ const css = `
     .fwc-btn { width: 100%; padding: 16px 22px; font-size: 16px; }
     .fwc-proof-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
     .fwc-booking-shell, .fwc-thankyou-shell { padding: 8px !important; }
-    .fwc-schedule-shell { padding: 0 !important; }
+    .fwc-schedule-shell { width: 100vw !important; max-width: 100vw !important; padding: 0 !important; overflow-x: hidden !important; }
     .fwc-booking-card, .fwc-thankyou-card { width: min(100%, calc(100vw - 16px)) !important; padding: 20px !important; border-radius: 18px !important; }
-    .fwc-schedule-card { width: 100% !important; max-width: 100% !important; padding: 20px !important; border-radius: 0 !important; border-left: none !important; border-right: none !important; margin: 0 !important; }
+    .fwc-schedule-card { width: 100vw !important; max-width: 100vw !important; padding: 16px !important; border-radius: 0 !important; border-left: none !important; border-right: none !important; margin: 0 !important; overflow-x: hidden !important; }
     .fwc-booking-location-grid, .fwc-summary-grid, .fwc-addons-grid { grid-template-columns: 1fr !important; }
     .fwc-method-step { flex-direction: column; gap: 16px !important; }
     .fwc-method-step-media { width: 100% !important; min-width: 100% !important; height: 220px !important; }
     .fwc-schedule-header { padding: 18px 16px !important; align-items: flex-start !important; }
     .fwc-schedule-header-title { font-size: 24px !important; }
     .fwc-schedule-header-sub { font-size: 14px !important; }
-    .fwc-schedule-body { padding: 16px !important; gap: 16px !important; }
+    .fwc-schedule-body { padding: 12px !important; gap: 14px !important; }
     .fwc-scheduler-stage { flex-direction: column; gap: 16px; }
     .fwc-schedule-card, .fwc-schedule-body, .fwc-calendar-panel, .fwc-time-panel { max-width: 100% !important; overflow-x: hidden !important; }
-    .fwc-calendar-panel, .fwc-calendar-panel.is-compact { width: 100% !important; transform: none !important; margin: 0 !important; padding: 14px !important; }
+    .fwc-calendar-panel, .fwc-calendar-panel.is-compact { width: 100% !important; transform: none !important; margin: 0 !important; padding: 12px !important; }
     .fwc-time-panel, .fwc-time-panel.is-visible { width: 100% !important; opacity: 1 !important; transform: none !important; overflow: visible !important; pointer-events: auto !important; padding: 16px !important; }
     .fwc-time-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
     .fwc-calendar-header { margin-bottom: 12px !important; }
