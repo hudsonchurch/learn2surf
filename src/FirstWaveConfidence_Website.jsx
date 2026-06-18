@@ -114,6 +114,10 @@ const css = `
     .fwc-calendar-panel, .fwc-calendar-panel.is-compact { width: 100% !important; transform: none !important; margin: 0 !important; padding: 16px !important; }
     .fwc-time-panel, .fwc-time-panel.is-visible { width: 100% !important; opacity: 1 !important; transform: none !important; overflow: visible !important; pointer-events: auto !important; padding: 16px !important; }
     .fwc-time-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+    .fwc-mobile-date-grid { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px !important; }
+    .fwc-mobile-date-button { min-height: 64px !important; padding: 12px 10px !important; border-radius: 12px !important; }
+    .fwc-mobile-date-day { font-size: 12px !important; }
+    .fwc-mobile-date-number { font-size: 20px !important; }
     .fwc-calendar-header { margin-bottom: 12px !important; }
     .fwc-calendar-title { font-size: 22px !important; }
     .fwc-calendar-weekdays { gap: 4px !important; margin-bottom: 6px !important; }
@@ -1546,6 +1550,7 @@ function SchedulePage() {
   const monthLabel = calendarMonth.toLocaleDateString("en-US", { month: "long", year: "numeric" });
   const firstDayOfMonth = calendarMonth.getDay();
   const daysInMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate();
+  const mobileSelectableDays = Array.from({ length: daysInMonth }, (_, index) => index + 1);
   const calendarCells = [];
   for (let i = 0; i < firstDayOfMonth; i += 1) calendarCells.push(null);
   for (let day = 1; day <= daysInMonth; day += 1) calendarCells.push(day);
@@ -1741,36 +1746,68 @@ function SchedulePage() {
                   <div className="fwc-calendar-title" style={{ fontFamily: fontStack, fontSize: 28, fontWeight: 700, color: P.navy, transition: 'all 0.3s ease' }}>{monthLabel}</div>
                   <div style={{ fontFamily: bodyStack, fontSize: 12, color: selectedDate ? P.ocean : P.textLight, textTransform: "uppercase", letterSpacing: 1, transition: 'all 0.3s ease' }}>{selectedDate ? 'Date selected' : 'Choose a day'}</div>
                 </div>
-                <div className="fwc-calendar-weekdays" style={{ display: 'grid', gridTemplateColumns: 'repeat(7, minmax(0, 1fr))', gap: 8, marginBottom: compactCalendar ? 4 : 8, opacity: compactCalendar ? 0.55 : 1, transition: 'all 0.3s ease' }}>
-                  {["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map(label => (
-                    <div className="fwc-calendar-weekday" key={label} style={{ textAlign: 'center', fontFamily: bodyStack, fontSize: 11, fontWeight: 700, color: P.textLight, textTransform: 'uppercase', letterSpacing: 1, transition: 'all 0.3s ease' }}>{label}</div>
-                  ))}
-                </div>
-                <div className="fwc-calendar-days" style={{ display: 'grid', gridTemplateColumns: 'repeat(7, minmax(0, 1fr))', gap: compactCalendar ? 3 : 6, marginBottom: 0, transition: 'all 0.3s ease' }}>
-                  {calendarCells.map((day, index) => day ? (
-                    <button
-                      className="fwc-calendar-day"
-                      key={day}
-                      onClick={() => { setSelectedDate(day); setSelectedTime(null); }}
-                      style={{
-                        aspectRatio: '1 / 1',
-                        borderRadius: compactCalendar ? 8 : 12,
-                        border: selectedDate === day ? `2px solid ${P.ocean}` : `1px solid ${P.divider}`,
-                        background: selectedDate === day ? P.oceanPale : P.white,
-                        color: P.navy,
-                        fontWeight: 700,
-                        fontSize: 15,
-                        cursor: 'pointer',
-                        minHeight: compactCalendar ? 30 : 44,
-                        transform: compactCalendar ? (selectedDate === day ? 'scale(1.02)' : 'scale(0.74)') : 'scale(1)',
-                        opacity: compactCalendar ? (selectedDate === day ? 1 : 0.5) : 1,
-                        transition: 'all 0.3s ease'
-                      }}
-                    >
-                      {day}
-                    </button>
-                  ) : <div key={`blank-${index}`} />)}
-                </div>
+                {isMobile ? (
+                  <div className="fwc-mobile-date-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 10 }}>
+                    {mobileSelectableDays.map((day) => {
+                      const fullDate = new Date(today.getFullYear(), today.getMonth(), day);
+                      const dayLabel = fullDate.toLocaleDateString('en-US', { weekday: 'short' });
+                      return (
+                        <button
+                          className="fwc-mobile-date-button"
+                          key={day}
+                          onClick={() => { setSelectedDate(day); setSelectedTime(null); }}
+                          style={{
+                            minHeight: 72,
+                            padding: '14px 12px',
+                            borderRadius: 14,
+                            border: selectedDate === day ? `2px solid ${P.ocean}` : `1px solid ${P.divider}`,
+                            background: selectedDate === day ? P.oceanPale : P.white,
+                            color: P.navy,
+                            cursor: 'pointer',
+                            textAlign: 'left',
+                            transition: 'all 0.22s ease',
+                          }}
+                        >
+                          <div className="fwc-mobile-date-day" style={{ fontFamily: bodyStack, fontSize: 13, fontWeight: 700, color: selectedDate === day ? P.ocean : P.textLight, textTransform: 'uppercase', letterSpacing: 0.6, marginBottom: 6 }}>{dayLabel}</div>
+                          <div className="fwc-mobile-date-number" style={{ fontFamily: fontStack, fontSize: 24, fontWeight: 700, color: P.navy }}>{day}</div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <>
+                    <div className="fwc-calendar-weekdays" style={{ display: 'grid', gridTemplateColumns: 'repeat(7, minmax(0, 1fr))', gap: 8, marginBottom: compactCalendar ? 4 : 8, opacity: compactCalendar ? 0.55 : 1, transition: 'all 0.3s ease' }}>
+                      {["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map(label => (
+                        <div className="fwc-calendar-weekday" key={label} style={{ textAlign: 'center', fontFamily: bodyStack, fontSize: 11, fontWeight: 700, color: P.textLight, textTransform: 'uppercase', letterSpacing: 1, transition: 'all 0.3s ease' }}>{label}</div>
+                      ))}
+                    </div>
+                    <div className="fwc-calendar-days" style={{ display: 'grid', gridTemplateColumns: 'repeat(7, minmax(0, 1fr))', gap: compactCalendar ? 3 : 6, marginBottom: 0, transition: 'all 0.3s ease' }}>
+                      {calendarCells.map((day, index) => day ? (
+                        <button
+                          className="fwc-calendar-day"
+                          key={day}
+                          onClick={() => { setSelectedDate(day); setSelectedTime(null); }}
+                          style={{
+                            aspectRatio: '1 / 1',
+                            borderRadius: compactCalendar ? 8 : 12,
+                            border: selectedDate === day ? `2px solid ${P.ocean}` : `1px solid ${P.divider}`,
+                            background: selectedDate === day ? P.oceanPale : P.white,
+                            color: P.navy,
+                            fontWeight: 700,
+                            fontSize: 15,
+                            cursor: 'pointer',
+                            minHeight: compactCalendar ? 30 : 44,
+                            transform: compactCalendar ? (selectedDate === day ? 'scale(1.02)' : 'scale(0.74)') : 'scale(1)',
+                            opacity: compactCalendar ? (selectedDate === day ? 1 : 0.5) : 1,
+                            transition: 'all 0.3s ease'
+                          }}
+                        >
+                          {day}
+                        </button>
+                      ) : <div key={`blank-${index}`} />)}
+                    </div>
+                  </>
+                )}
               </div>
 
               <div className={`fwc-time-panel ${selectedDate ? 'is-visible' : ''}`} style={{ border: `1px solid ${P.divider}`, borderRadius: 20, padding: selectedDate ? 20 : 0, background: P.warmWhite, minHeight: '100%', flexShrink: 0 }}>
