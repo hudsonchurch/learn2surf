@@ -368,7 +368,7 @@ function Hero({ onBook }) {
         </p>
 
         <div style={{ display: "flex", gap: 14, justifyContent: "center", flexWrap: "wrap" }}>
-          <button onClick={onBook} className="fwc-btn fwc-btn-primary" style={{ fontSize: 18 }}>
+          <button onClick={onBook} className="fwc-btn fwc-btn-primary" style={{ fontSize: 18, background: P.gold, boxShadow: `0 4px 24px rgba(212,168,67,0.4)` }}>
             Book Your First Wave →
           </button>
         </div>
