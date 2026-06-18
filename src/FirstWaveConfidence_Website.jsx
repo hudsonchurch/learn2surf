@@ -111,6 +111,7 @@ const css = `
     .fwc-schedule-header-sub { font-size: 14px !important; }
     .fwc-schedule-body { padding: 16px !important; gap: 16px !important; }
     .fwc-scheduler-stage { flex-direction: column; gap: 16px; }
+    .fwc-schedule-card, .fwc-schedule-body, .fwc-calendar-panel, .fwc-time-panel { max-width: 100% !important; overflow-x: hidden !important; }
     .fwc-calendar-panel, .fwc-calendar-panel.is-compact { width: 100% !important; transform: none !important; margin: 0 !important; padding: 16px !important; }
     .fwc-time-panel, .fwc-time-panel.is-visible { width: 100% !important; opacity: 1 !important; transform: none !important; overflow: visible !important; pointer-events: auto !important; padding: 16px !important; }
     .fwc-time-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
@@ -124,6 +125,9 @@ const css = `
     .fwc-calendar-weekday { font-size: 10px !important; letter-spacing: 0.4px !important; }
     .fwc-calendar-days { gap: 4px !important; }
     .fwc-calendar-day { aspect-ratio: auto !important; min-height: 38px !important; height: 38px !important; font-size: 14px !important; border-radius: 10px !important; transform: none !important; opacity: 1 !important; }
+  }
+  @media (max-width: 430px) {
+    .fwc-mobile-date-grid { grid-template-columns: 1fr !important; }
   }
   .fwc-quote {
     position: relative; padding-left: 24px;
