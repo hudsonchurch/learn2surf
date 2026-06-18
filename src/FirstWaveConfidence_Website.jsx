@@ -93,8 +93,27 @@ const css = `
     background: ${P.oceanPale}; transform: translateY(-1px);
   }
   .fwc-section { padding: 80px 20px; max-width: 860px; margin: 0 auto; }
+  .fwc-proof-grid {
+    max-width: 860px; margin: 0 auto;
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+  }
   @media (max-width: 640px) {
     .fwc-section { padding: 50px 16px; }
+    .fwc-btn { width: 100%; padding: 16px 22px; font-size: 16px; }
+    .fwc-proof-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .fwc-booking-shell, .fwc-schedule-shell, .fwc-thankyou-shell { padding: 12px !important; }
+    .fwc-booking-card, .fwc-schedule-card, .fwc-thankyou-card { padding: 20px !important; border-radius: 18px !important; }
+    .fwc-booking-location-grid, .fwc-summary-grid, .fwc-addons-grid { grid-template-columns: 1fr !important; }
+    .fwc-method-step { flex-direction: column; gap: 16px !important; }
+    .fwc-method-step-media { width: 100% !important; min-width: 100% !important; height: 220px !important; }
+    .fwc-schedule-header { padding: 18px 16px !important; align-items: flex-start !important; }
+    .fwc-schedule-header-title { font-size: 24px !important; }
+    .fwc-schedule-header-sub { font-size: 14px !important; }
+    .fwc-schedule-body { padding: 16px !important; gap: 16px !important; }
+    .fwc-scheduler-stage { flex-direction: column; gap: 16px; }
+    .fwc-calendar-panel, .fwc-calendar-panel.is-compact { width: 100% !important; transform: none !important; margin: 0 !important; padding: 16px !important; }
+    .fwc-time-panel, .fwc-time-panel.is-visible { width: 100% !important; opacity: 1 !important; transform: none !important; overflow: visible !important; pointer-events: auto !important; padding: 16px !important; }
+    .fwc-time-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
   }
   .fwc-quote {
     position: relative; padding-left: 24px;
@@ -179,8 +198,8 @@ function BookingConfirmationPage({ summary, confirmation }) {
   return (
     <>
       <style>{css}</style>
-      <div style={{ minHeight: '100vh', background: P.cream, padding: 20 }}>
-        <div style={{ width: '100%', maxWidth: 760, margin: '0 auto', background: P.white, borderRadius: 20, overflow: 'hidden', boxShadow: '0 18px 48px rgba(0,0,0,0.14)', padding: 32, border: `1px solid ${P.divider}` }}>
+      <div className="fwc-thankyou-shell" style={{ minHeight: '100vh', background: P.cream, padding: 20 }}>
+        <div className="fwc-thankyou-card" style={{ width: '100%', maxWidth: 760, margin: '0 auto', background: P.white, borderRadius: 20, overflow: 'hidden', boxShadow: '0 18px 48px rgba(0,0,0,0.14)', padding: 32, border: `1px solid ${P.divider}` }}>
           <div style={{ fontFamily: bodyStack, fontSize: 13, fontWeight: 700, color: P.ocean, textTransform: 'uppercase', letterSpacing: 1.2, marginBottom: 8 }}>/thankyou</div>
           <div style={{ fontFamily: fontStack, fontSize: 30, fontWeight: 700, color: P.navy, marginBottom: 8 }}>Booking confirmed</div>
           <div style={{ fontSize: 17, color: P.textMid, lineHeight: 1.55, marginBottom: 20 }}>
@@ -375,7 +394,7 @@ function ProofBar() {
   ];
   return (
     <section style={{ background: P.cream, padding: "40px 20px" }}>
-      <div style={{
+      <div className="fwc-proof-grid" style={{
         maxWidth: 860, margin: "0 auto",
         display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 8,
       }}>
@@ -619,11 +638,11 @@ function MethodSection() {
               imageAlt: "Beginner surfer riding their first clean wave",
             },
           ].map((s, i) => (
-            <div key={i} style={{
+            <div key={i} className="fwc-method-step" style={{
               display: "flex", gap: 24, marginBottom: 36,
               alignItems: "flex-start",
             }}>
-              <div style={{
+              <div className="fwc-method-step-media" style={{
                 minWidth: s.image ? 148 : 56,
                 width: s.image ? 148 : 56,
                 height: s.image ? 148 : 56,
@@ -1248,10 +1267,10 @@ function BookingPage() {
   return (
     <>
       <style>{css}</style>
-      <div style={{ minHeight: '100vh', background: P.cream, padding: 20 }}>
-        <div style={{
+      <div className="fwc-booking-shell" style={{ minHeight: '100vh', background: P.cream, padding: 20 }}>
+        <div className="fwc-booking-card" style={{
         background: `linear-gradient(180deg, ${P.white} 0%, ${P.warmWhite} 100%)`, borderRadius: 28, padding: 32,
-        maxWidth: 460, width: "100%", maxHeight: "85vh", overflowY: "auto", margin: '0 auto',
+        maxWidth: 460, width: "100%", margin: '0 auto',
         boxShadow: "0 30px 90px rgba(15,43,60,0.18)", border: `1px solid rgba(15,43,60,0.06)`,
       }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 22, gap: 16 }}>
@@ -1305,7 +1324,7 @@ function BookingPage() {
           <div style={{ fontFamily: bodyStack, fontSize: 12, fontWeight: 700, color: P.textLight, textTransform: "uppercase", letterSpacing: 1.2, marginBottom: 10 }}>
             Choose location
           </div>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 10 }}>
+          <div className="fwc-booking-location-grid" style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 10 }}>
             {locationOptions.map(location => (
               <button
                 key={location.id}
@@ -1676,18 +1695,14 @@ function SchedulePage() {
   return (
     <>
       <style>{css}</style>
-      <div style={{
-        position: "fixed",
-        inset: 0,
-        zIndex: 10001,
-        background: "rgba(15,43,60,0.34)",
-        backdropFilter: "blur(6px)",
+      <div className="fwc-schedule-shell" style={{
+        minHeight: '100vh',
+        background: P.cream,
         overflowY: "auto",
-        overscrollBehavior: "contain",
         WebkitOverflowScrolling: "touch",
         padding: 20,
       }}>
-        <div style={{
+        <div className="fwc-schedule-card" style={{
           width: "100%",
           maxWidth: 1240,
           margin: "0 auto",
@@ -1695,19 +1710,17 @@ function SchedulePage() {
           borderRadius: 20,
           boxShadow: "0 18px 48px rgba(0,0,0,0.14)",
           border: `1px solid ${P.divider}`,
-          maxHeight: "calc(100vh - 40px)",
-          overflowY: "auto",
-          overscrollBehavior: "contain",
+          overflow: "hidden",
         }}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "22px 28px", borderBottom: `1px solid ${P.divider}`, position: "sticky", top: 0, background: P.white, zIndex: 2 }}>
+          <div className="fwc-schedule-header" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "22px 28px", borderBottom: `1px solid ${P.divider}`, position: "sticky", top: 0, background: P.white, zIndex: 2 }}>
             <div>
-              <div style={{ fontFamily: fontStack, fontSize: 28, fontWeight: 700, color: P.navy }}>Schedule and pay</div>
-              <div style={{ fontFamily: bodyStack, fontSize: 16, color: P.textMid, lineHeight: 1.5, marginTop: 6 }}>Choose a time, review your booking, and complete payment.</div>
+              <div className="fwc-schedule-header-title" style={{ fontFamily: fontStack, fontSize: 28, fontWeight: 700, color: P.navy }}>Schedule and pay</div>
+              <div className="fwc-schedule-header-sub" style={{ fontFamily: bodyStack, fontSize: 16, color: P.textMid, lineHeight: 1.5, marginTop: 6 }}>Choose a time, review your booking, and complete payment.</div>
             </div>
             <a href="/" style={{ color: P.textLight, textDecoration: "none", fontSize: 28, lineHeight: 1 }}>×</a>
           </div>
 
-          <div style={{ padding: 24, display: 'grid', gap: 24, alignItems: 'start' }}>
+          <div className="fwc-schedule-body" style={{ padding: 24, display: 'grid', gap: 24, alignItems: 'start' }}>
             <div className="fwc-scheduler-stage">
               <div className={`fwc-calendar-panel ${selectedDate ? 'is-compact' : ''}`} style={{ border: `1px solid ${P.divider}`, borderRadius: 20, padding: selectedDate ? 14 : 20, background: P.white, opacity: 1, margin: selectedDate ? '0' : '0 auto', flexShrink: 0 }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: selectedDate ? 10 : 14, gap: 12, flexWrap: "wrap", transition: 'all 0.3s ease' }}>
@@ -1753,7 +1766,7 @@ function SchedulePage() {
                       {selectedDate ? formatSelectedDate(selectedDate) : ''}
                     </div>
                   </div>
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 12 }}>
+                  <div className="fwc-time-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 12 }}>
                     {lessonTimes.map(time => (
                       <button key={time} onClick={() => setSelectedTime(time)} style={{ padding: '18px 14px', minHeight: 72, borderRadius: 16, border: selectedTime === time ? `2px solid ${P.gold}` : `1px solid rgba(27,127,163,0.14)`, background: selectedTime === time ? P.goldPale : 'rgba(255,255,255,0.92)', color: P.navy, fontWeight: 700, fontSize: 16, cursor: 'pointer', boxShadow: selectedTime === time ? '0 14px 32px rgba(212,168,67,0.18)' : '0 10px 24px rgba(15,43,60,0.06)', transition: 'all 0.22s ease' }}>{time}</button>
                     ))}
@@ -1771,7 +1784,7 @@ function SchedulePage() {
                 <div style={{ fontFamily: bodyStack, fontSize: 16, color: P.gold, fontWeight: 700 }}>Secure checkout</div>
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 12, marginBottom: 20 }}>
+              <div className="fwc-summary-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 12, marginBottom: 20 }}>
                 {[
                   { label: 'Package', value: summary.packageName },
                   { label: 'Location', value: summary.location },
@@ -1787,7 +1800,7 @@ function SchedulePage() {
 
               <div style={{ marginBottom: 20 }}>
                 <div style={{ fontFamily: bodyStack, fontSize: 15, fontWeight: 800, color: P.gold, textTransform: 'uppercase', letterSpacing: 1.1, marginBottom: 14 }}>Optional add-ons</div>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 12 }}>
+                <div className="fwc-addons-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 12 }}>
                   {addOnOptions.map((item) => {
                     const active = selectedAddOns.includes(item.id);
                     return (
