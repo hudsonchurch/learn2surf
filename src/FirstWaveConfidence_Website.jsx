@@ -1507,14 +1507,6 @@ function FreeCheckoutForm({ summary, onSuccess }) {
 
 function SchedulePage() {
   const today = new Date();
-
-  useEffect(() => {
-    const originalOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = originalOverflow;
-    };
-  }, []);
   const params = new URLSearchParams(window.location.search);
   const packageId = params.get("package") || "private";
   const locationId = params.get("location") || "del-mar";
@@ -1541,6 +1533,7 @@ function SchedulePage() {
   const [clientSecret, setClientSecret] = useState("");
   const [paymentError, setPaymentError] = useState("");
   const [isPreparingPayment, setIsPreparingPayment] = useState(false);
+  const [isMobile, setIsMobile] = useState(() => typeof window !== 'undefined' ? window.innerWidth <= 640 : false);
   const calendarMonth = new Date(today.getFullYear(), today.getMonth(), 1);
   const monthLabel = calendarMonth.toLocaleDateString("en-US", { month: "long", year: "numeric" });
   const firstDayOfMonth = calendarMonth.getDay();
@@ -1566,6 +1559,7 @@ function SchedulePage() {
   const freeCheckoutDiscount = freeCheckoutApplied ? totalAmount : 0;
   const effectiveTotalAmount = freeCheckoutApplied ? 0 : totalAmount;
   const totalPrice = `$${(effectiveTotalAmount / 100).toFixed(0)}`;
+  const compactCalendar = selectedDate && !isMobile;
   const summary = useMemo(() => ({
     packageName: selectedPackage.name,
     basePrice: selectedPackage.price,
@@ -1607,6 +1601,18 @@ function SchedulePage() {
     setPromoMessage("");
     setPromoError("");
   }
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia('(max-width: 640px)');
+    const syncMobile = (event) => setIsMobile(event.matches);
+    setIsMobile(mediaQuery.matches);
+    if (typeof mediaQuery.addEventListener === 'function') {
+      mediaQuery.addEventListener('change', syncMobile);
+      return () => mediaQuery.removeEventListener('change', syncMobile);
+    }
+    mediaQuery.addListener(syncMobile);
+    return () => mediaQuery.removeListener(syncMobile);
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -1722,33 +1728,33 @@ function SchedulePage() {
 
           <div className="fwc-schedule-body" style={{ padding: 24, display: 'grid', gap: 24, alignItems: 'start' }}>
             <div className="fwc-scheduler-stage">
-              <div className={`fwc-calendar-panel ${selectedDate ? 'is-compact' : ''}`} style={{ border: `1px solid ${P.divider}`, borderRadius: 20, padding: selectedDate ? 14 : 20, background: P.white, opacity: 1, margin: selectedDate ? '0' : '0 auto', flexShrink: 0 }}>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: selectedDate ? 10 : 14, gap: 12, flexWrap: "wrap", transition: 'all 0.3s ease' }}>
+              <div className={`fwc-calendar-panel ${compactCalendar ? 'is-compact' : ''}`} style={{ border: `1px solid ${P.divider}`, borderRadius: 20, padding: compactCalendar ? 14 : 20, background: P.white, opacity: 1, margin: compactCalendar ? '0' : '0 auto', flexShrink: 0 }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: compactCalendar ? 10 : 14, gap: 12, flexWrap: "wrap", transition: 'all 0.3s ease' }}>
                   <div style={{ fontFamily: fontStack, fontSize: 28, fontWeight: 700, color: P.navy, transition: 'all 0.3s ease' }}>{monthLabel}</div>
                   <div style={{ fontFamily: bodyStack, fontSize: 12, color: selectedDate ? P.ocean : P.textLight, textTransform: "uppercase", letterSpacing: 1, transition: 'all 0.3s ease' }}>{selectedDate ? 'Date selected' : 'Choose a day'}</div>
                 </div>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, minmax(0, 1fr))', gap: 8, marginBottom: selectedDate ? 4 : 8, opacity: selectedDate ? 0.55 : 1, transition: 'all 0.3s ease' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, minmax(0, 1fr))', gap: 8, marginBottom: compactCalendar ? 4 : 8, opacity: compactCalendar ? 0.55 : 1, transition: 'all 0.3s ease' }}>
                   {["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map(label => (
                     <div key={label} style={{ textAlign: 'center', fontFamily: bodyStack, fontSize: 11, fontWeight: 700, color: P.textLight, textTransform: 'uppercase', letterSpacing: 1, transition: 'all 0.3s ease' }}>{label}</div>
                   ))}
                 </div>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, minmax(0, 1fr))', gap: selectedDate ? 3 : 6, marginBottom: 0, transition: 'all 0.3s ease' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, minmax(0, 1fr))', gap: compactCalendar ? 3 : 6, marginBottom: 0, transition: 'all 0.3s ease' }}>
                   {calendarCells.map((day, index) => day ? (
                     <button
                       key={day}
                       onClick={() => { setSelectedDate(day); setSelectedTime(null); }}
                       style={{
                         aspectRatio: '1 / 1',
-                        borderRadius: selectedDate ? 8 : 12,
+                        borderRadius: compactCalendar ? 8 : 12,
                         border: selectedDate === day ? `2px solid ${P.ocean}` : `1px solid ${P.divider}`,
                         background: selectedDate === day ? P.oceanPale : P.white,
                         color: P.navy,
                         fontWeight: 700,
                         fontSize: 15,
                         cursor: 'pointer',
-                        minHeight: selectedDate ? 30 : 44,
-                        transform: selectedDate ? (selectedDate === day ? 'scale(1.02)' : 'scale(0.74)') : 'scale(1)',
-                        opacity: selectedDate ? (selectedDate === day ? 1 : 0.5) : 1,
+                        minHeight: compactCalendar ? 30 : 44,
+                        transform: compactCalendar ? (selectedDate === day ? 'scale(1.02)' : 'scale(0.74)') : 'scale(1)',
+                        opacity: compactCalendar ? (selectedDate === day ? 1 : 0.5) : 1,
                         transition: 'all 0.3s ease'
                       }}
                     >
