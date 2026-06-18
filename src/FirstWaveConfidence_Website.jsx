@@ -101,8 +101,10 @@ const css = `
     .fwc-section { padding: 50px 16px; }
     .fwc-btn { width: 100%; padding: 16px 22px; font-size: 16px; }
     .fwc-proof-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-    .fwc-booking-shell, .fwc-schedule-shell, .fwc-thankyou-shell { padding: 8px !important; }
-    .fwc-booking-card, .fwc-schedule-card, .fwc-thankyou-card { width: min(100%, calc(100vw - 16px)) !important; padding: 20px !important; border-radius: 18px !important; }
+    .fwc-booking-shell, .fwc-thankyou-shell { padding: 8px !important; }
+    .fwc-schedule-shell { padding: 0 !important; }
+    .fwc-booking-card, .fwc-thankyou-card { width: min(100%, calc(100vw - 16px)) !important; padding: 20px !important; border-radius: 18px !important; }
+    .fwc-schedule-card { width: 100% !important; max-width: 100% !important; padding: 20px !important; border-radius: 0 !important; border-left: none !important; border-right: none !important; margin: 0 !important; }
     .fwc-booking-location-grid, .fwc-summary-grid, .fwc-addons-grid { grid-template-columns: 1fr !important; }
     .fwc-method-step { flex-direction: column; gap: 16px !important; }
     .fwc-method-step-media { width: 100% !important; min-width: 100% !important; height: 220px !important; }
