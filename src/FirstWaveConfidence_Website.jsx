@@ -114,6 +114,12 @@ const css = `
     .fwc-calendar-panel, .fwc-calendar-panel.is-compact { width: 100% !important; transform: none !important; margin: 0 !important; padding: 16px !important; }
     .fwc-time-panel, .fwc-time-panel.is-visible { width: 100% !important; opacity: 1 !important; transform: none !important; overflow: visible !important; pointer-events: auto !important; padding: 16px !important; }
     .fwc-time-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+    .fwc-calendar-header { margin-bottom: 12px !important; }
+    .fwc-calendar-title { font-size: 22px !important; }
+    .fwc-calendar-weekdays { gap: 4px !important; margin-bottom: 6px !important; }
+    .fwc-calendar-weekday { font-size: 10px !important; letter-spacing: 0.4px !important; }
+    .fwc-calendar-days { gap: 4px !important; }
+    .fwc-calendar-day { aspect-ratio: auto !important; min-height: 38px !important; height: 38px !important; font-size: 14px !important; border-radius: 10px !important; transform: none !important; opacity: 1 !important; }
   }
   .fwc-quote {
     position: relative; padding-left: 24px;
@@ -128,6 +134,7 @@ const css = `
   }
   .fwc-calendar-panel {
     width: min(760px, 100%);
+    min-width: 0;
     transition: width 520ms cubic-bezier(0.22, 1, 0.36, 1), transform 520ms cubic-bezier(0.22, 1, 0.36, 1), padding 520ms cubic-bezier(0.22, 1, 0.36, 1), margin 520ms cubic-bezier(0.22, 1, 0.36, 1);
     will-change: width, transform;
   }
@@ -138,6 +145,7 @@ const css = `
   }
   .fwc-time-panel {
     width: 0;
+    min-width: 0;
     opacity: 0;
     transform: translateX(24px);
     overflow: hidden;
@@ -1729,18 +1737,19 @@ function SchedulePage() {
           <div className="fwc-schedule-body" style={{ padding: 24, display: 'grid', gap: 24, alignItems: 'start' }}>
             <div className="fwc-scheduler-stage">
               <div className={`fwc-calendar-panel ${compactCalendar ? 'is-compact' : ''}`} style={{ border: `1px solid ${P.divider}`, borderRadius: 20, padding: compactCalendar ? 14 : 20, background: P.white, opacity: 1, margin: compactCalendar ? '0' : '0 auto', flexShrink: 0 }}>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: compactCalendar ? 10 : 14, gap: 12, flexWrap: "wrap", transition: 'all 0.3s ease' }}>
-                  <div style={{ fontFamily: fontStack, fontSize: 28, fontWeight: 700, color: P.navy, transition: 'all 0.3s ease' }}>{monthLabel}</div>
+                <div className="fwc-calendar-header" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: compactCalendar ? 10 : 14, gap: 12, flexWrap: "wrap", transition: 'all 0.3s ease' }}>
+                  <div className="fwc-calendar-title" style={{ fontFamily: fontStack, fontSize: 28, fontWeight: 700, color: P.navy, transition: 'all 0.3s ease' }}>{monthLabel}</div>
                   <div style={{ fontFamily: bodyStack, fontSize: 12, color: selectedDate ? P.ocean : P.textLight, textTransform: "uppercase", letterSpacing: 1, transition: 'all 0.3s ease' }}>{selectedDate ? 'Date selected' : 'Choose a day'}</div>
                 </div>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, minmax(0, 1fr))', gap: 8, marginBottom: compactCalendar ? 4 : 8, opacity: compactCalendar ? 0.55 : 1, transition: 'all 0.3s ease' }}>
+                <div className="fwc-calendar-weekdays" style={{ display: 'grid', gridTemplateColumns: 'repeat(7, minmax(0, 1fr))', gap: 8, marginBottom: compactCalendar ? 4 : 8, opacity: compactCalendar ? 0.55 : 1, transition: 'all 0.3s ease' }}>
                   {["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map(label => (
-                    <div key={label} style={{ textAlign: 'center', fontFamily: bodyStack, fontSize: 11, fontWeight: 700, color: P.textLight, textTransform: 'uppercase', letterSpacing: 1, transition: 'all 0.3s ease' }}>{label}</div>
+                    <div className="fwc-calendar-weekday" key={label} style={{ textAlign: 'center', fontFamily: bodyStack, fontSize: 11, fontWeight: 700, color: P.textLight, textTransform: 'uppercase', letterSpacing: 1, transition: 'all 0.3s ease' }}>{label}</div>
                   ))}
                 </div>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, minmax(0, 1fr))', gap: compactCalendar ? 3 : 6, marginBottom: 0, transition: 'all 0.3s ease' }}>
+                <div className="fwc-calendar-days" style={{ display: 'grid', gridTemplateColumns: 'repeat(7, minmax(0, 1fr))', gap: compactCalendar ? 3 : 6, marginBottom: 0, transition: 'all 0.3s ease' }}>
                   {calendarCells.map((day, index) => day ? (
                     <button
+                      className="fwc-calendar-day"
                       key={day}
                       onClick={() => { setSelectedDate(day); setSelectedTime(null); }}
                       style={{
