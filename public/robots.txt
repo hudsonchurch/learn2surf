@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /schedule
+Disallow: /thankyou
+
+Sitemap: https://learn2surfsd.com/sitemap.xml
