@@ -622,10 +622,10 @@ function ResultsPage({ answers, userName }) {
   let recPkg, recName, recPrice, recWhy, recTag;
   if (who === "solo" || who === "partner") {
     if (who === "partner") {
-      recPkg = "duo"; recName = "First Wave Duo"; recPrice = "$119–149/person";
-      recTag = "Perfect for couples"; recWhy = "Based on your answers, the Duo lesson gives you and your partner dedicated coaching time together — with your instructor right beside you both.";
+      recPkg = "private"; recName = "First Wave Private"; recPrice = "$139";
+      recTag = "One-on-one"; recWhy = "Learn2Surf does not list a separate two-person price. A private lesson is $139 for 90 minutes, one-on-one. With enough people for a group of 4 to 6, the group lesson is $89 per person.";
     } else {
-      recPkg = "private"; recName = "First Wave Private"; recPrice = "$179";
+      recPkg = "private"; recName = "First Wave Private"; recPrice = "$139";
       recTag = "Recommended for you"; recWhy = "Based on your answers, the Private lesson gives you 100% of your coach's attention — the fastest path to standing up and the most comfortable setting for first-timers.";
     }
   } else if (who === "occasion") {
@@ -764,13 +764,13 @@ function ResultsPage({ answers, userName }) {
           fontFamily: fontH, fontSize: 22, fontWeight: 700,
           color: P.navy, marginBottom: 8,
         }}>
-          Add pro photos for just $29
+          Add pro photos for $59
         </p>
         <p style={{
           fontFamily: fontB, fontSize: 14, color: P.textMid,
           lineHeight: 1.5,
         }}>
-          That's $10 off the regular price. Capture your first wave — delivered same-day to your phone. Available when you book.
+          The booking menu lists pro photos at $59 and describes them as same-day action shots. The $279 Ultimate VIP already includes photos, video, and a highlights reel.
         </p>
       </div>
 

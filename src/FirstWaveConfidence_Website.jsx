@@ -657,7 +657,7 @@ function Packages({ onBook }) {
     },
     {
       name: "First Wave Private", sub: "Most Popular",
-      price: "$179", unit: "per session",
+      price: "$139", unit: "per session",
       details: ["1-on-1 with your coach", "90-minute session", "All gear included", "Maximum personal attention", "Best for: nervous beginners who want close coaching"],
       popular: true, color: P.ocean,
     },
@@ -754,8 +754,9 @@ function Packages({ onBook }) {
           border: `1px solid rgba(212,168,67,0.2)`,
         }}>
           <p style={{ fontFamily: bodyStack, fontSize: 14, color: P.textMid }}>
-            <strong style={{ color: P.gold }}>📸 Add pro photos for just $39</strong> — capture the moment you catch your first wave.
-            Available at checkout.
+            <strong style={{ color: P.gold }}>📸 Add pro photos for $59</strong> — same-day action shots from the lesson.
+            The $279 Ultimate VIP already includes photos, video, and a highlights reel.{" "}
+            <a href="/surf-lessons-with-photos-and-video-san-diego/" style={{ color: P.ocean, fontWeight: 700 }}>See what each option includes</a>.
           </p>
         </div>
       </div>
@@ -987,8 +988,16 @@ function Footer() {
         display: "flex", gap: 24, justifyContent: "center",
         marginBottom: 20,
       }}>
-        {["Instagram", "TikTok", "Google Reviews"].map((l, i) => (
-          <a key={i} href="#" style={{
+        {[
+          ["Book a lesson", "/booking"],
+          ["Prices", "/how-much-do-surf-lessons-cost-san-diego/"],
+          ["Private vs group", "/private-vs-group-surf-lessons-san-diego/"],
+          ["Photos and video", "/surf-lessons-with-photos-and-video-san-diego/"],
+          ["Del Mar", "/surf-lessons-del-mar/"],
+          ["Encinitas", "/surf-lessons-encinitas/"],
+          ["La Jolla Shores", "/surf-lessons-la-jolla-shores/"],
+        ].map(([l, href]) => (
+          <a key={href} href={href} style={{
             fontFamily: bodyStack, fontSize: 13, fontWeight: 600,
             color: "rgba(255,255,255,0.5)", textDecoration: "none",
           }}>
@@ -1010,9 +1019,9 @@ function Footer() {
 function BookingModal({ onClose }) {
   const [selected, setSelected] = useState("private");
   const options = [
-    { id: "group", name: "Group Lesson", price: "$89/person", sub: "4-6 students" },
-    { id: "private", name: "Private Lesson", price: "$179", sub: "1-on-1 coaching" },
-    { id: "vip", name: "Ultimate VIP", price: "$279", sub: "Private + photos + gear" },
+    { id: "group", name: "Group Lesson", price: "$89/person", sub: "4-6 students, 2 hours" },
+    { id: "private", name: "Private Lesson", price: "$139", sub: "1-on-1, 90 minutes" },
+    { id: "vip", name: "Ultimate VIP", price: "$279", sub: "Private + photos, video, and reel" },
   ];
   return (
     <div onClick={onClose} style={{
@@ -1064,10 +1073,10 @@ function BookingModal({ onClose }) {
             <input type="checkbox" style={{ marginTop: 3, accentColor: P.gold }} />
             <div>
               <div style={{ fontFamily: bodyStack, fontSize: 14, fontWeight: 700, color: P.navy }}>
-                📸 Add Pro Photos +$39
+                📸 Add Pro Photos +$59
               </div>
               <div style={{ fontFamily: bodyStack, fontSize: 12, color: P.textLight }}>
-                Professional photos of your lesson delivered same day
+                Same-day action shots. Video and the highlights reel are part of the VIP, not this add-on.
               </div>
             </div>
           </label>
