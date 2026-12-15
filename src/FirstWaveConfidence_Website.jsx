@@ -167,9 +167,8 @@ function Hero({ onBook }) {
           background: "rgba(255,255,255,0.12)", borderRadius: 50,
           padding: "8px 20px", marginBottom: 28, backdropFilter: "blur(8px)",
         }}>
-          <span style={{ fontSize: 14 }}>⭐⭐⭐⭐⭐</span>
           <span style={{ fontFamily: bodyStack, fontSize: 13, color: "rgba(255,255,255,0.85)", fontWeight: 500 }}>
-            Rated 4.9 by 500+ first-timers
+            Beginner lessons in Del Mar, Encinitas, and La Jolla Shores
           </span>
         </div>
 
@@ -217,10 +216,10 @@ function Hero({ onBook }) {
 // ─── SOCIAL PROOF BAR ───
 function ProofBar() {
   const items = [
-    { num: "500+", label: "First-timers taught" },
-    { num: "94%", label: "Stand up on lesson one" },
-    { num: "4.9★", label: "Average review rating" },
-    { num: "1:4", label: "Max instructor ratio" },
+    { num: "3", label: "Lesson beaches" },
+    { num: "4–6", label: "Students in a group" },
+    { num: "1-on-1", label: "Private coaching" },
+    { num: "Gear", label: "Board and wetsuit included" },
   ];
   return (
     <section style={{ background: P.cream, padding: "40px 20px" }}>
@@ -317,9 +316,9 @@ function PainSection() {
             fontFamily: bodyStack, fontSize: 17, color: P.textMid,
             lineHeight: 1.65,
           }}>
-            Those fears are completely normal. In fact, most of our students
-            felt the exact same way before their first lesson. The difference?
-            They chose a lesson that was actually <em>designed</em> for people like you.
+            Those worries are common for someone booking a first surf lesson.
+            This lesson was designed for that: a small group or a private coach,
+            and time on the sand before you get in the water.
           </p>
         </div>
       </div>
@@ -537,7 +536,7 @@ function CoachSection() {
               Your Calm Local Coach
             </h3>
             <p style={{ fontFamily: bodyStack, fontSize: 14, color: P.textLight, marginTop: 4 }}>
-              Certified · CPR/Lifeguard Trained · 10+ Years in San Diego
+              CPR and lifeguard trained
             </p>
           </div>
           <div style={{ padding: "28px 32px" }}>
@@ -574,26 +573,22 @@ function CoachSection() {
 
 // ─── TESTIMONIALS ───
 function Testimonials() {
-  const reviews = [
+  const points = [
     {
-      name: "Sarah M.", tag: "First-timer, age 42", stars: 5,
-      text: "I was SO nervous. I almost cancelled twice. But from the moment we met on the beach, I felt completely at ease. And then I actually stood up! My husband got a photo of me grinning like a kid. Best part of our entire San Diego trip.",
-      objection: "Overcomes: fear of embarrassment",
+      title: "If you feel nervous",
+      text: "The lesson starts on the sand, with the plan explained before you paddle. Book a private lesson if you want the coach working with only you.",
     },
     {
-      name: "David & Jenny K.", tag: "Couple, first time", stars: 5,
-      text: "We are NOT athletic people. Like, at all. But our instructor was so patient and made it feel like there was zero pressure. Jenny stood up on her third try. I took a few more. But we both left absolutely stoked.",
-      objection: "Overcomes: not athletic enough",
+      title: "If you are not athletic",
+      text: "You do not need a fitness test to book. The session moves from the beach to shallow water at the pace of the lesson, not a race.",
     },
     {
-      name: "Marcus T.", tag: "Solo traveler, age 55", stars: 5,
-      text: "I figured I was too old for this. I almost just did a whale watching tour instead. But this was the best decision I made on my whole trip. The instructor made me feel like I belonged out there. Caught three waves.",
-      objection: "Overcomes: too old",
+      title: "If you are worried about the ocean",
+      text: "Coaches are CPR and lifeguard trained. You start in shallow water, and the lesson is rescheduled at no charge if the day is not safe for beginners.",
     },
     {
-      name: "Lauren B.", tag: "Bachelorette group of 6", stars: 5,
-      text: "We booked this for my best friend's bachelorette. Half our group was terrified of the ocean. Every single one of us stood up at least once. The photos are UNREAL. Worth every single penny.",
-      objection: "Overcomes: worth the money",
+      title: "If you want it on camera",
+      text: "Pro photos are a $59 add-on. The $279 Ultimate VIP includes photos, video, and a highlights reel from your own lesson.",
     },
   ];
   return (
@@ -605,39 +600,36 @@ function Testimonials() {
             color: P.seafoam, textTransform: "uppercase", letterSpacing: 2,
             marginBottom: 14,
           }}>
-            Real stories from real first-timers
+            What the lesson is for
           </p>
           <h2 style={{
             fontFamily: fontStack, fontSize: "clamp(28px, 5vw, 38px)",
             fontWeight: 700, color: P.navy, lineHeight: 1.15,
           }}>
-            They were nervous too.<br />
-            <span style={{ fontStyle: "italic", color: P.seafoam }}>Here's what happened.</span>
+            A first lesson can feel like a lot.<br />
+            <span style={{ fontStyle: "italic", color: P.seafoam }}>Here is how this one is set up.</span>
           </h2>
         </div>
 
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 16 }}>
-          {reviews.map((r, i) => (
+          {points.map((r, i) => (
             <div key={i} style={{
               background: P.white, borderRadius: 20, padding: 28,
               border: `1px solid ${P.divider}`,
               display: "flex", flexDirection: "column",
             }}>
-              <div style={{ fontSize: 16, marginBottom: 12 }}>{"⭐".repeat(r.stars)}</div>
+              <h3 style={{
+                fontFamily: fontStack, fontSize: 20, fontWeight: 700,
+                color: P.navy, marginBottom: 12, lineHeight: 1.3,
+              }}>
+                {r.title}
+              </h3>
               <p style={{
                 fontFamily: bodyStack, fontSize: 15, color: P.textMid,
-                lineHeight: 1.6, flex: 1, marginBottom: 16,
+                lineHeight: 1.6, flex: 1, margin: 0,
               }}>
-                "{r.text}"
+                {r.text}
               </p>
-              <div style={{ borderTop: `1px solid ${P.divider}`, paddingTop: 14 }}>
-                <div style={{ fontFamily: bodyStack, fontSize: 14, fontWeight: 700, color: P.navy }}>
-                  {r.name}
-                </div>
-                <div style={{ fontFamily: bodyStack, fontSize: 12, color: P.textLight }}>
-                  {r.tag}
-                </div>
-              </div>
             </div>
           ))}
         </div>
@@ -774,7 +766,7 @@ function FAQ() {
     },
     {
       q: "What if I can't stand up?",
-      a: "Here's our honest answer: 94% of our students stand up at least once. But even if you're in the other 6%, you're still going to have an incredible time. The real win isn't perfection — it's the feeling of being out there, catching a wave, and leaving the beach with a story and a smile. That's what our guarantee is about.",
+      a: "There is no promise that you will stand up. The lesson starts on the sand, then moves into shallow water with the coach nearby. The First Wave Promise is about feeling safe and supported during the lesson, not a stand-up guarantee.",
     },
     {
       q: "How big are the groups? Will I get ignored?",
@@ -790,11 +782,11 @@ function FAQ() {
     },
     {
       q: "I'm in my 40s / 50s / 60s. Am I too old for this?",
-      a: "Not even close. We've taught students from 12 to 68. One of our favorite testimonials is from a 55-year-old who almost did a whale watching tour instead. He caught three waves and called it the best decision of his trip.",
+      a: "Age by itself is not a reason this beginner lesson turns someone away. It starts on the sand and moves at the pace of the session. If you want the coach to yourself, book the private lesson.",
     },
     {
       q: "Is this just a tourist trap?",
-      a: "We get why you'd worry about that. Check our Google reviews — 4.9 stars from 500+ real students, most of them first-timers. We're a locally owned, instructor-led operation. No cattle-call groups. No bait-and-switch. Just patient coaching on the beach.",
+      a: "Group lessons cap at 4 to 6 students per coach. Private lessons are one-on-one. The board and wetsuit are included, and you meet at a specific beach: Del Mar, Encinitas, or La Jolla Shores. Prices are listed before you book.",
     },
     {
       q: "What's your cancellation policy?",

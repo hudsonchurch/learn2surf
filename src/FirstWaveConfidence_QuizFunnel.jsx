@@ -83,10 +83,8 @@ const STEPS = [
   {
     type: "belief-card", id: "belief1",
     emoji: "💛",
-    headline: "You're not alone.",
-    body: "92% of our students said they were nervous before their first lesson. Every single one of them said they'd do it again.",
-    stat: "92%",
-    statLabel: "felt nervous before — then loved it",
+    headline: "Nerves are a normal reason to book.",
+    body: "The lesson starts on the sand, with the plan explained before you paddle. If you want the coach to yourself, the private lesson is one-on-one.",
     belief: "Seeds Belief #3: My nerves are normal and this lesson is designed for people like me.",
   },
   // Q4 — Segments for package, micro-commitment (icon format change)
@@ -120,9 +118,8 @@ const STEPS = [
   {
     type: "belief-card", id: "belief2",
     emoji: "🤙",
-    headline: "Here's what our students say:",
-    quote: "\"We are NOT athletic people. Like, at all. But our instructor was so patient and made it feel like there was zero pressure. We both stood up.\"",
-    author: "— David & Jenny K., couple, first-timers",
+    headline: "You do not need to be athletic to start.",
+    body: "There is no fitness test to book. The session moves from the beach to shallow water. A group lesson has 4 to 6 students. A private lesson is one-on-one.",
     belief: "Seeds Belief #2: I don't need to be athletic to succeed.",
   },
   // Q6 — Seeds belief #4 (different from tourist trap), format change to "pick 2"
@@ -158,8 +155,8 @@ const STEPS = [
   {
     type: "belief-card", id: "belief3",
     emoji: "🏄",
-    headline: "Age is just a number out here.",
-    body: "We've taught students from 14 to 68. One of our favorite stories is a 55-year-old who almost did a whale watching tour instead. He caught three waves and called it the best decision of his trip.",
+    headline: "Age by itself is not a reason to skip it.",
+    body: "This beginner lesson does not turn someone away because of age. It starts on the sand. Book the private lesson if you want the coach working with only you.",
     belief: "Pre-handles 'too old' objection.",
   },
   // Q8 — Age (gradualization — more personal, later in quiz)
@@ -626,7 +623,7 @@ function ResultsPage({ answers, userName }) {
       recTag = "One-on-one"; recWhy = "Learn2Surf does not list a separate two-person price. A private lesson is $139 for 90 minutes, one-on-one. With enough people for a group of 4 to 6, the group lesson is $89 per person.";
     } else {
       recPkg = "private"; recName = "First Wave Private"; recPrice = "$139";
-      recTag = "Recommended for you"; recWhy = "Based on your answers, the Private lesson gives you 100% of your coach's attention — the fastest path to standing up and the most comfortable setting for first-timers.";
+      recTag = "Recommended for you"; recWhy = "The private lesson is one-on-one for $139, so the coach is with you for the session. The lesson menu lists it as 90 minutes.";
     }
   } else if (who === "occasion") {
     recPkg = "vip"; recName = "Ultimate VIP Experience"; recPrice = "$279";
@@ -638,12 +635,12 @@ function ResultsPage({ answers, userName }) {
 
   const nervousItems = answers.nervous || [];
   const reassurances = [];
-  if (nervousItems.includes("stupid")) reassurances.push({ icon: "💛", text: "94% of our students felt the same nervousness — and every one said they'd do it again." });
+  if (nervousItems.includes("stupid")) reassurances.push({ icon: "💛", text: "Being nervous is a normal reason to book a beginner lesson. It starts on the sand, and a private lesson keeps the coach with only you." });
   if (nervousItems.includes("athletic")) reassurances.push({ icon: "💪", text: "You don't need to be athletic. Our method works because it's about confidence first, not fitness." });
   if (nervousItems.includes("ignored")) reassurances.push({ icon: "👤", text: "Max 4-6 students per coach in groups. Private is 1-on-1. You will not be ignored." });
   if (nervousItems.includes("ocean")) reassurances.push({ icon: "🌊", text: "We start on the sand, then knee-deep water. You set the pace. All coaches are CPR/lifeguard certified." });
   if (nervousItems.includes("money")) reassurances.push({ icon: "🛡️", text: "Our First Wave Promise: if you don't feel safe and supported, we make it right. Guaranteed." });
-  if (reassurances.length === 0) reassurances.push({ icon: "🤙", text: "You're going to love this. Our students rate us 4.9 stars — and most of them were nervous too." });
+  if (reassurances.length === 0) reassurances.push({ icon: "🤙", text: "You can book a group lesson with 4 to 6 students, or a private lesson that is one-on-one." });
 
   return (
     <div className="fwq-animate" style={{
