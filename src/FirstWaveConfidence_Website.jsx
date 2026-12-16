@@ -450,6 +450,7 @@ function BookingConfirmationPage({ summary, confirmation }) {
             <>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 12, background: '#F8FAFB', border: `1px solid ${P.divider}`, borderRadius: 16, padding: 20, marginBottom: 22 }}>
                 <div><strong>Package:</strong> {safeSummary.packageName}</div>
+                <div><strong>Length:</strong> {safeSummary.duration}</div>
                 <div><strong>Surfers:</strong> {safeSummary.surferCount || 1}</div>
                 <div><strong>Location:</strong> {safeSummary.location}</div>
                 <div><strong>Date:</strong> {safeSummary.dateLabel}</div>
@@ -603,7 +604,7 @@ function Hero({ onBook }) {
           color: "rgba(255,255,255,0.8)", lineHeight: 1.6,
           maxWidth: 560, margin: "0 auto 36px",
         }}>
-          San Diego's zero-intimidation surf lesson. Patient coaching, small groups,
+          San Diego's zero-intimidation surf lesson. Patient coaching
           and a beginner-first method that helps nervous first-timers feel safe,
           have fun, and catch a real wave.
         </p>
@@ -631,7 +632,7 @@ function ProofBar() {
     { num: "500+", label: "First-timers taught" },
     { num: "94%", label: "Stand up on lesson one" },
     { num: "4.9★", label: "Average review rating" },
-    { num: "1:4", label: "Max instructor ratio" },
+    { num: "2×", label: "Water time for $50 more" },
   ];
   return (
     <section style={{ background: P.cream, padding: "40px 20px" }}>
@@ -1044,8 +1045,8 @@ function Testimonials() {
       avatarPosition: "center",
     },
     {
-      name: "Lauren B.", tag: "Bachelorette group of 6", stars: 5,
-      text: "We booked this for my best friend's bachelorette. Half our group was terrified of the ocean. Every single one of us stood up at least once. The photos are UNREAL. Worth every single penny.",
+      name: "Lauren B.", tag: "Bachelorette party of 6", stars: 5,
+      text: "We booked this for my best friend's bachelorette. Half of us were terrified of the ocean. Every single one of us stood up at least once. The photos are UNREAL. Worth every single penny.",
       objection: "Overcomes: worth the money",
       avatar: "/testimonials/profile-4.jpg",
       avatarPosition: "center 32%",
@@ -1122,21 +1123,21 @@ function Testimonials() {
 function Packages({ onBook }) {
   const pkgs = [
     {
-      name: "First Wave Group", sub: "The Perfect Start",
+      name: "2-Hour Private", sub: "Best value",
+      price: "$139", unit: "per person",
+      details: ["2 hours in the water", "2× the water time for $50 more", "Your coach for the whole lesson", "Up to 4 people, each at this rate", "All gear included"],
+      popular: true, badge: "Best value", color: P.ocean,
+    },
+    {
+      name: "1-Hour Lesson", sub: "A shorter start",
       price: "$89", unit: "per person",
-      details: ["4-6 students per instructor", "2-hour session", "All gear included", "Beach coaching + water time", "Best for: friends, families, budget-friendly intro"],
+      details: ["1 hour", "$89 per person", "Book 1 to 6 people", "All gear included", "Best for a quick first taste"],
       popular: false, color: P.ocean,
     },
     {
-      name: "First Wave Private", sub: "Most Popular",
-      price: "$139", unit: "per person",
-      details: ["1-on-1 with your coach", "90-minute session", "All gear included", "Maximum personal attention", "Best for: nervous beginners who want close coaching"],
-      popular: true, color: P.ocean,
-    },
-    {
-      name: "Ultimate VIP", sub: "The Full Experience",
+      name: "Ultimate VIP", sub: "The full 2-hour experience",
       price: "$279", unit: "per person",
-      details: ["1-on-1 private lesson", "Professional photos & video", "Branded rash guard to keep", "Post-lesson highlights reel", "Best for: bucket-list experience, gifts, celebrations"],
+      details: ["2-hour private lesson", "Professional photos & video", "Branded rash guard to keep", "Post-lesson highlights reel", "Best for: bucket-list experience, gifts, celebrations"],
       popular: false, color: P.gold,
     },
   ];
@@ -1180,7 +1181,7 @@ function Packages({ onBook }) {
                   fontFamily: bodyStack, fontSize: 12, fontWeight: 700,
                   letterSpacing: 1, textTransform: "uppercase",
                 }}>
-                  Most Popular
+                  {p.badge || "Most Popular"}
                 </div>
               )}
               <div style={{ padding: 28 }}>
@@ -1248,8 +1249,8 @@ function FAQ() {
       a: "Here's our honest answer: 94% of our students stand up at least once. But even if you're in the other 6%, you're still going to have an incredible time. The real win isn't perfection; it's the feeling of being out there, catching a wave, and leaving the beach with a story and a smile. That's what our guarantee is about.",
     },
     {
-      q: "How big are the groups? Will I get ignored?",
-      a: "Our group lessons max out at 4-6 students per instructor. Our private lessons are 1-on-1. Either way, your coach stays in the water right beside you. You will not be left alone out there.",
+      q: "Should I book 1 hour or 2 hours?",
+      a: "The 1-hour lesson is $89 per person. The 2-hour private lesson is $139 per person, which is twice the water time for $50 more. Your coach stays with your lesson either way. Book up to 6 people on the 1-hour lesson, or up to 4 on the private lesson.",
     },
     {
       q: "I'm worried about the ocean. Is it safe?",
@@ -1265,7 +1266,7 @@ function FAQ() {
     },
     {
       q: "Is this just a tourist trap?",
-      a: "We get why you'd worry about that. Check our Google reviews: 4.9 stars from 500+ real students, most of them first-timers. We're a locally owned, instructor-led operation. No cattle-call groups. No bait-and-switch. Just patient coaching on the beach.",
+      a: "We get why you'd worry about that. Check our Google reviews: 4.9 stars from 500+ real students, most of them first-timers. We're a locally owned, instructor-led operation. No bait-and-switch. Just patient coaching on the beach.",
     },
     {
       q: "What's your cancellation policy?",
@@ -1422,7 +1423,7 @@ function FinalCTA({ onBook }) {
           color: "rgba(255,255,255,0.75)",
           lineHeight: 1.65, maxWidth: 520, margin: "0 auto 36px",
         }}>
-          Spots are limited to keep groups small and coaching personal.
+          Your coach stays with your lesson. The 2-hour private is twice the water time for $50 more.
           Pick your date, choose your lesson, and we'll take care of the rest.
         </p>
         <button onClick={onBook} className="fwc-btn fwc-btn-primary"
@@ -1457,7 +1458,7 @@ function Footer() {
     { href: "/surf-lessons-encinitas/", label: "Encinitas" },
     { href: "/surf-lessons-la-jolla-shores/", label: "La Jolla Shores" },
     { href: "/how-much-do-surf-lessons-cost-san-diego/", label: "Prices" },
-    { href: "/private-vs-group-surf-lessons-san-diego/", label: "Private vs Group" },
+    { href: "/private-vs-group-surf-lessons-san-diego/", label: "1 hour vs 2 hours" },
     { href: "/surf-lessons-with-photos-and-video-san-diego/", label: "Photos & Video" },
     { href: "/blog/", label: "Blog" },
   ];
@@ -1585,7 +1586,7 @@ function BookingPage() {
               Book your lesson
             </h3>
             <p style={{ fontFamily: bodyStack, fontSize: 14, color: P.textLight, marginTop: 8, lineHeight: 1.5 }}>
-              Choose your lesson type and beach, then continue to scheduling. Every lesson is 2 hours, so a 10:00 AM lesson runs until 12:00 PM.
+              Choose a 1-hour lesson or the 2-hour private, then pick a beach. A 10:00 AM 1-hour lesson ends at 11:00 AM. A 10:00 AM private lesson runs until 12:00 PM.
             </p>
           </div>
           <button onClick={() => { window.location.href = "/"; }} style={{
@@ -1933,6 +1934,7 @@ function SchedulePage() {
   const summary = useMemo(() => ({
     packageId,
     packageName: selectedLesson.name,
+    duration: selectedLesson.duration,
     surferCount: quote.ok ? quote.surferCount : surferCount,
     basePrice: quote.ok ? quote.lessonLine : selectedLesson.priceLabel,
     price: totalPrice,
@@ -1948,7 +1950,7 @@ function SchedulePage() {
     lessonDateIso: selectedDate || "",
     dateLabel: selectedDate ? formatIsoDateLabel(selectedDate) : "",
     time: selectedTime || "",
-  }), [packageId, selectedLesson.name, selectedLesson.priceLabel, quote, surferCount, totalPrice, chargeAmount, selectedLocation, selectedAddOnItems, freeCheckoutApplied, appliedPromoCode, selectedDate, selectedTime]);
+  }), [packageId, selectedLesson.name, selectedLesson.duration, selectedLesson.priceLabel, quote, surferCount, totalPrice, chargeAmount, selectedLocation, selectedAddOnItems, freeCheckoutApplied, appliedPromoCode, selectedDate, selectedTime]);
 
   function applyPromoCode() {
     const normalized = promoInput.trim().toUpperCase();
@@ -2205,6 +2207,7 @@ function SchedulePage() {
               <div className="fwc-summary-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 12, marginBottom: 20 }}>
                 {[
                   { label: 'Package', value: summary.packageName },
+                  { label: 'Length', value: summary.duration },
                   { label: 'Surfers', value: String(summary.surferCount) },
                   { label: 'Location', value: summary.location },
                   { label: 'Date', value: summary.dateLabel || 'Choose a date' },

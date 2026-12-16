@@ -8,25 +8,27 @@ export const ADD_ONS = {
 export const BUNDLE_DISCOUNT_CENTS = 1000;
 
 export const LESSON_PACKAGES = {
-  group: {
-    id: "group",
-    name: "Group Lesson",
-    unitAmount: 8900,
-    minSurfers: 1,
-    maxSurfers: 6,
-    priceLabel: "$89/person",
-    sub: "4-6 students per coach",
-    limitNote: "Group lessons are $89 per person. A coach takes 4 to 6 students. Reserve 1 to 6 spots for your party. If you reserve fewer than 4, other students may share the lesson.",
-  },
   private: {
     id: "private",
-    name: "Private Lesson",
+    name: "2-Hour Private",
     unitAmount: 13900,
     minSurfers: 1,
     maxSurfers: 4,
+    duration: "2 hours",
     priceLabel: "$139/person",
-    sub: "Private coaching, up to 4 people",
-    limitNote: "Private lessons are $139 per person. There is no couple or small-group discount. One booking can include up to 4 people, each at the private rate.",
+    sub: "2× the water time for $50 more",
+    limitNote: "The private lesson is 2 hours and $139 per person. That is twice the water time of the 1-hour lesson for $50 more. One booking can include up to 4 people, each at this rate.",
+  },
+  group: {
+    id: "group",
+    name: "1-Hour Lesson",
+    unitAmount: 8900,
+    minSurfers: 1,
+    maxSurfers: 6,
+    duration: "1 hour",
+    priceLabel: "$89/person",
+    sub: "1 hour, up to 6 people",
+    limitNote: "The 1-hour lesson is $89 per person. Book 1 to 6 people in your party.",
   },
   vip: {
     id: "vip",
@@ -34,9 +36,10 @@ export const LESSON_PACKAGES = {
     unitAmount: 27900,
     minSurfers: 1,
     maxSurfers: 2,
+    duration: "2 hours",
     priceLabel: "$279/person",
-    sub: "Private lesson plus premium extras",
-    limitNote: "Ultimate VIP is $279 per person, for 1 or 2 people. For more than 2, book a group lesson and add photos.",
+    sub: "2-hour private lesson plus photos and video",
+    limitNote: "Ultimate VIP is $279 per person, for 1 or 2 people. It is a 2-hour private lesson with photos, video, a highlights reel, and a rash guard. For more than 2 people, book the 1-hour lesson and add photos.",
   },
 };
 
@@ -90,6 +93,7 @@ export function quoteLesson({ packageId, surferCount, addOnIds = [] }) {
     ok: true,
     packageId: pkg.id,
     packageName: pkg.name,
+    duration: pkg.duration,
     unitAmount: pkg.unitAmount,
     surferCount: surfers,
     addOns,

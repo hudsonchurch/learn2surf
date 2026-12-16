@@ -59,7 +59,7 @@ test("telegram text stamps the send time separately from the requested lesson da
     type: "booking_started",
     name: "Avery Lee",
     email: "avery@example.com",
-    packageName: "Group Lesson",
+    packageName: "1-Hour Lesson",
     surferCount: 3,
     lessonLine: "$89 × 3 = $267",
     addOns: ["Pro Photos"],
@@ -149,6 +149,7 @@ test("a current booking alerts Telegram immediately", async () => {
     assert.equal(calls.length, 1);
     assert.match(calls[0].url, /^https:\/\/api\.telegram\.org\/bottest-token\/sendMessage$/);
     assert.equal(calls[0].body.chat_id, "99");
+    assert.match(calls[0].body.text, /Package: 1-Hour Lesson/);
     assert.match(calls[0].body.text, /Surfers: 3/);
     assert.match(calls[0].body.text, /Total: \$267/);
     assert.match(calls[0].body.text, /Alert sent:/);

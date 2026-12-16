@@ -73,7 +73,7 @@ const STEPS = [
     options: [
       { id: "stupid", text: "Looking stupid in front of people", emoji: "😰" },
       { id: "athletic", text: "Not being athletic enough", emoji: "💪" },
-      { id: "ignored", text: "Being ignored in a crowded group", emoji: "👥" },
+      { id: "ignored", text: "Being ignored during the lesson", emoji: "👥" },
       { id: "ocean", text: "The ocean itself — it's intimidating", emoji: "🌊" },
       { id: "money", text: "Wasting my money on a bad experience", emoji: "💸" },
     ],
@@ -134,7 +134,7 @@ const STEPS = [
     purpose: "Seeds belief #4 · Pre-handles objections",
     options: [
       { id: "patient", text: "A patient, calm instructor" },
-      { id: "small", text: "Small group — real attention" },
+      { id: "small", text: "Real attention from the coach" },
       { id: "standup", text: "Actually standing up on a wave" },
       { id: "fun", text: "Having a blast, win or lose" },
       { id: "photos", text: "Great photos to remember it" },
@@ -622,25 +622,25 @@ function ResultsPage({ answers, userName }) {
   let recPkg, recName, recPrice, recWhy, recTag;
   if (who === "solo" || who === "partner") {
     if (who === "partner") {
-      recPkg = "private"; recName = "First Wave Private"; recPrice = "$139/person";
-      recTag = "One-on-one rate"; recWhy = "Learn2Surf does not list a separate two-person price. A private lesson is $139 per person. With enough people for a group of 4 to 6, the group lesson is $89 per person.";
+      recPkg = "private"; recName = "2-Hour Private"; recPrice = "$139/person";
+      recTag = "Best value"; recWhy = "A 2-hour private lesson is $139 per person. That is twice the water time of the 1-hour lesson for $50 more. There is no separate two-person price. Each person pays the same rate.";
     } else {
-      recPkg = "private"; recName = "First Wave Private"; recPrice = "$139";
-      recTag = "Recommended for you"; recWhy = "Based on your answers, the Private lesson gives you 100% of your coach's attention — the fastest path to standing up and the most comfortable setting for first-timers.";
+      recPkg = "private"; recName = "2-Hour Private"; recPrice = "$139";
+      recTag = "Best value"; recWhy = "The 2-hour private lesson is $139 per person. You get twice the water time of the $89 1-hour lesson for $50 more.";
     }
   } else if (who === "occasion") {
     recPkg = "vip"; recName = "Ultimate VIP Experience"; recPrice = "$279";
-    recTag = "Best for celebrations"; recWhy = "For a special occasion, the VIP experience gives you the private lesson plus professional photos, a branded rash guard, and a highlights reel — memories you'll keep forever.";
+    recTag = "Best for celebrations"; recWhy = "Ultimate VIP is a 2-hour private lesson at $279 per person, plus professional photos, a branded rash guard, and a highlights reel.";
   } else {
-    recPkg = "group"; recName = "First Wave Group"; recPrice = "$89/person";
-    recTag = "Great for groups"; recWhy = "With friends or family, the Group lesson keeps the energy high. Max 4-6 per instructor, so everyone still gets personal attention.";
+    recPkg = "group"; recName = "1-Hour Lesson"; recPrice = "$89/person";
+    recTag = "Bring your people"; recWhy = "Book the 1-hour lesson for up to 6 people at $89 each. If you want twice the water time, the 2-hour private lesson is $139 per person, $50 more.";
   }
 
   const nervousItems = answers.nervous || [];
   const reassurances = [];
   if (nervousItems.includes("stupid")) reassurances.push({ icon: "💛", text: "94% of our students felt the same nervousness — and every one said they'd do it again." });
   if (nervousItems.includes("athletic")) reassurances.push({ icon: "💪", text: "You don't need to be athletic. Our method works because it's about confidence first, not fitness." });
-  if (nervousItems.includes("ignored")) reassurances.push({ icon: "👤", text: "Max 4-6 students per coach in groups. Private is 1-on-1. You will not be ignored." });
+  if (nervousItems.includes("ignored")) reassurances.push({ icon: "👤", text: "The 2-hour private lesson keeps your coach with your party, up to 4 people. The 1-hour lesson is for up to 6 people you book together." });
   if (nervousItems.includes("ocean")) reassurances.push({ icon: "🌊", text: "We start on the sand, then knee-deep water. You set the pace. All coaches are CPR/lifeguard certified." });
   if (nervousItems.includes("money")) reassurances.push({ icon: "🛡️", text: "Our First Wave Promise: if you don't feel safe and supported, we make it right. Guaranteed." });
   if (reassurances.length === 0) reassurances.push({ icon: "🤙", text: "You're going to love this. Our students rate us 4.9 stars — and most of them were nervous too." });
