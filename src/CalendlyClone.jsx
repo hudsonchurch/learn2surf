@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 
 const MEETING_TYPES = [
   { id: 1, name: "Quick Chat", duration: 15, color: "#E8F5E9", accent: "#2E7D32", icon: "⚡" },
@@ -32,14 +32,6 @@ export default function CalendlyClone() {
   const [form, setForm] = useState({ name: "", email: "", notes: "" });
   const [bookedSlots, setBookedSlots] = useState({});
   const [animating, setAnimating] = useState(false);
-
-  useEffect(() => {
-    const link = document.createElement("link");
-    link.rel = "stylesheet";
-    link.href = "https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&family=Playfair+Display:wght@400;600;700&display=swap";
-    document.head.appendChild(link);
-    return () => document.head.removeChild(link);
-  }, []);
 
   const today = new Date();
   today.setHours(0, 0, 0, 0);
@@ -78,12 +70,12 @@ export default function CalendlyClone() {
         boxShadow: "0 1px 3px rgba(0,0,0,.04), 0 20px 60px rgba(0,0,0,.07)",
         overflow: "hidden",
         display: "flex",
-        flexDirection: window.innerWidth < 900 ? "column" : "row",
+        flexDirection: "column",
         minHeight: 540,
       }}>
         <div style={{
-          width: window.innerWidth < 900 ? "100%" : 260,
-          minWidth: window.innerWidth < 900 ? "100%" : 260,
+          width: "100%",
+          minWidth: "100%",
           background: "#1a1a1a",
           color: "#fff",
           padding: "36px 28px",

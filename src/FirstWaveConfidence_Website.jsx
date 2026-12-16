@@ -166,6 +166,7 @@ const css = `
 
 const FREE_CHECKOUT_CODE = "HUDSONFREE";
 const THANK_YOU_STORAGE_KEY = "learn2surf_thankyou_booking";
+const LEAD_CAPTURE_ENDPOINT = "/api/lead-response";
 
 const ARRIVAL_GUIDE = {
   'Del Mar': {
@@ -200,6 +201,201 @@ const FIRST_LESSON_FAQ = [
     a: 'Plan to arrive about 15 minutes early so we can meet you, get you fitted, and start relaxed instead of rushed.',
   },
 ];
+
+function normalizeLeadText(value) {
+  return typeof value === "string" ? value.trim().replace(/\s+/g, " ") : "";
+}
+
+function looksLikeEmail(value) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizeLeadText(value));
+}
+
+async function submitLeadResponse(payload) {
+  const response = await fetch(LEAD_CAPTURE_ENDPOINT, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(data?.error || "Could not send follow-up request.");
+  }
+  return data;
+}
+
+function getBookingStartStorageKey(summary, email) {
+  const parts = [
+    normalizeLeadText(email).toLowerCase(),
+    normalizeLeadText(summary?.packageName),
+    normalizeLeadText(summary?.location),
+    normalizeLeadText(summary?.dateLabel),
+    normalizeLeadText(summary?.time),
+  ];
+
+  return `learn2surf_booking_started_${parts.join("__")}`;
+}
+
+function useBookingStartCapture({ customerName, customerEmail, summary, disabled = false }) {
+  const sentRef = useRef("");
+
+  useEffect(() => {
+    if (disabled || summary?.isFreeCheckout) return undefined;
+
+    const name = normalizeLeadText(customerName);
+    const email = normalizeLeadText(customerEmail).toLowerCase();
+    if (!name || !looksLikeEmail(email) || !summary?.dateLabel || !summary?.time) {
+      return undefined;
+    }
+
+    const storageKey = getBookingStartStorageKey(summary, email);
+    if (sentRef.current === storageKey) return undefined;
+
+    try {
+      if (window.sessionStorage.getItem(storageKey)) {
+        sentRef.current = storageKey;
+        return undefined;
+      }
+    } catch (error) {
+      console.error("Could not read booking start cache", error);
+    }
+
+    const timeoutId = window.setTimeout(() => {
+      submitLeadResponse({
+        type: "booking_started",
+        page: window.location.pathname,
+        lead: {
+          name,
+          email,
+          packageName: summary.packageName,
+          locationName: summary.location,
+          lessonDate: summary.dateLabel,
+          lessonTime: summary.time,
+          addOns: Array.isArray(summary.addOns) ? summary.addOns.map((item) => item.name) : [],
+          bookingUrl: window.location.href,
+        },
+      })
+        .then(() => {
+          sentRef.current = storageKey;
+          try {
+            window.sessionStorage.setItem(storageKey, "1");
+          } catch (error) {
+            console.error("Could not store booking start cache", error);
+          }
+        })
+        .catch((error) => {
+          console.error("Booking start follow-up failed", error);
+        });
+    }, 1200);
+
+    return () => window.clearTimeout(timeoutId);
+  }, [
+    customerName,
+    customerEmail,
+    disabled,
+    summary?.dateLabel,
+    summary?.isFreeCheckout,
+    summary?.location,
+    summary?.packageName,
+    summary?.time,
+  ]);
+}
+
+function QuestionFormCard({ pageLabel = "homepage", compact = false, title = "Need a quick answer before booking?", subtitle = "Ask here and Learn2Surf will follow up today." }) {
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [question, setQuestion] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [statusMessage, setStatusMessage] = useState("");
+  const [errorMessage, setErrorMessage] = useState("");
+
+  async function handleSubmit(event) {
+    event.preventDefault();
+    const cleanName = normalizeLeadText(name);
+    const cleanEmail = normalizeLeadText(email).toLowerCase();
+    const cleanQuestion = question.trim();
+
+    if (!cleanName || !looksLikeEmail(cleanEmail) || !cleanQuestion) {
+      setErrorMessage("Enter your name, email, and question.");
+      return;
+    }
+
+    setIsSubmitting(true);
+    setErrorMessage("");
+    setStatusMessage("");
+
+    try {
+      await submitLeadResponse({
+        type: "question",
+        page: pageLabel,
+        lead: {
+          name: cleanName,
+          email: cleanEmail,
+          question: cleanQuestion,
+          bookingUrl: typeof window !== "undefined" ? `${window.location.origin}/booking` : "/booking",
+        },
+      });
+      setStatusMessage("Question sent. Learn2Surf will follow up today.");
+      setName("");
+      setEmail("");
+      setQuestion("");
+    } catch (error) {
+      setErrorMessage(error.message || "Could not send your question.");
+    } finally {
+      setIsSubmitting(false);
+    }
+  }
+
+  return (
+    <div style={{
+      background: P.white,
+      border: `1px solid ${P.divider}`,
+      borderRadius: compact ? 18 : 24,
+      padding: compact ? 18 : 28,
+      boxShadow: compact ? "none" : "0 10px 30px rgba(15,43,60,0.05)",
+    }}>
+      <div style={{ fontFamily: bodyStack, fontSize: 13, fontWeight: 800, color: P.gold, textTransform: "uppercase", letterSpacing: 1.1, marginBottom: 8 }}>
+        Same-day follow-up
+      </div>
+      <div style={{ fontFamily: fontStack, fontSize: compact ? 26 : 30, color: P.navy, lineHeight: 1.1, marginBottom: 8 }}>{title}</div>
+      <div style={{ fontFamily: bodyStack, fontSize: 15, color: P.textMid, lineHeight: 1.6, marginBottom: 18 }}>{subtitle}</div>
+
+      <form onSubmit={handleSubmit} style={{ display: "grid", gap: 12 }}>
+        <input
+          value={name}
+          onChange={(event) => setName(event.target.value)}
+          placeholder="Full name"
+          style={{ padding: "15px 16px", borderRadius: 12, border: `1px solid ${P.divider}`, fontSize: 16, background: P.white, color: P.navy }}
+        />
+        <input
+          value={email}
+          onChange={(event) => setEmail(event.target.value)}
+          placeholder="Email address"
+          type="email"
+          style={{ padding: "15px 16px", borderRadius: 12, border: `1px solid ${P.divider}`, fontSize: 16, background: P.white, color: P.navy }}
+        />
+        <textarea
+          value={question}
+          onChange={(event) => setQuestion(event.target.value)}
+          placeholder="What are you unsure about?"
+          rows={compact ? 4 : 5}
+          style={{ padding: "15px 16px", borderRadius: 12, border: `1px solid ${P.divider}`, fontSize: 16, background: P.white, color: P.navy, resize: "vertical", minHeight: compact ? 110 : 140 }}
+        />
+
+        {statusMessage ? <div style={{ color: P.seafoam, fontSize: 14, fontWeight: 700, lineHeight: 1.5 }}>{statusMessage}</div> : null}
+        {errorMessage ? <div style={{ color: P.coral, fontSize: 14, fontWeight: 700, lineHeight: 1.5 }}>{errorMessage}</div> : null}
+
+        <button
+          className="fwc-btn fwc-btn-primary"
+          type="submit"
+          disabled={isSubmitting}
+          style={{ width: compact ? "100%" : "fit-content", opacity: isSubmitting ? 0.75 : 1 }}
+        >
+          {isSubmitting ? "Sending..." : "Ask Learn2Surf"}
+        </button>
+      </form>
+    </div>
+  );
+}
 
 function BookingConfirmationPage({ summary, confirmation }) {
   const safeSummary = summary || {};
@@ -1219,6 +1415,16 @@ function FinalCTA({ onBook }) {
 
 // ─── FOOTER ───
 function Footer() {
+  const guideLinks = [
+    { href: "/private-surf-lessons-san-diego/", label: "Private Lessons" },
+    { href: "/beginner-surf-lessons-san-diego/", label: "Beginner Lessons" },
+    { href: "/surf-lessons-san-diego-for-adults/", label: "Adults" },
+    { href: "/surf-lessons-del-mar/", label: "Del Mar" },
+    { href: "/surf-lessons-encinitas/", label: "Encinitas" },
+    { href: "/surf-lessons-la-jolla-shores/", label: "La Jolla Shores" },
+    { href: "/blog/", label: "Blog" },
+  ];
+
   return (
     <footer style={{
       background: P.navy, padding: "40px 20px 28px",
@@ -1238,6 +1444,30 @@ function Footer() {
         San Diego's zero-intimidation beginner surf lesson.
         Locally owned and operated.
       </p>
+      <div style={{
+        display: "flex",
+        flexWrap: "wrap",
+        gap: 10,
+        justifyContent: "center",
+        maxWidth: 720,
+        margin: "0 auto 20px",
+      }}>
+        {guideLinks.map((link) => (
+          <a key={link.href} href={link.href} style={{
+            fontFamily: bodyStack,
+            fontSize: 12,
+            fontWeight: 700,
+            color: "rgba(255,255,255,0.78)",
+            textDecoration: "none",
+            border: "1px solid rgba(255,255,255,0.16)",
+            borderRadius: 999,
+            padding: "9px 14px",
+            background: "rgba(255,255,255,0.06)",
+          }}>
+            {link.label}
+          </a>
+        ))}
+      </div>
       <div style={{
         display: "flex", gap: 24, justifyContent: "center",
         marginBottom: 20,
@@ -1380,6 +1610,8 @@ function PaymentForm({ summary, onSuccess }) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
 
+  useBookingStartCapture({ customerName, customerEmail, summary });
+
   async function handleSubmit(e) {
     e.preventDefault();
     if (!stripe || !elements) return;
@@ -1461,6 +1693,8 @@ function FreeCheckoutForm({ summary, onSuccess }) {
   const [customerEmail, setCustomerEmail] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
+
+  useBookingStartCapture({ customerName, customerEmail, summary });
 
   function handleSubmit(e) {
     e.preventDefault();
@@ -1895,6 +2129,15 @@ function SchedulePage() {
               ) : (
                 <div style={{ fontFamily: bodyStack, fontSize: 15, color: P.textMid, background: 'rgba(255,255,255,0.72)', border: `1px solid ${P.divider}`, borderRadius: 14, padding: '14px 16px', lineHeight: 1.55 }}>Loading payment form...</div>
               )}
+
+              <div style={{ marginTop: 22 }}>
+                <QuestionFormCard
+                  compact
+                  pageLabel="/schedule"
+                  title="Question before you finish booking?"
+                  subtitle="Send it here and Learn2Surf will follow up today."
+                />
+              </div>
             </div>
           </div>
           </div>
@@ -1937,6 +2180,9 @@ export default function FirstWaveConfidence({ embedded = false }) {
         <Testimonials />
         <Packages onBook={openBooking} />
         <FAQ />
+        <section className="fwc-section">
+          <QuestionFormCard pageLabel="/" />
+        </section>
         <Guarantee />
         <FinalCTA onBook={openBooking} />
         <Footer />
