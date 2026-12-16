@@ -1,3 +1,6 @@
+import { formatPacificTimestamp, isBookableSlot } from "../../shared/booking-dates.js";
+import { quoteLesson } from "../../shared/lesson-pricing.js";
+
 function cleanString(value, maxLength = 500) {
   if (typeof value !== "string") return "";
   return value.trim().replace(/\s+/g, " ").slice(0, maxLength);
@@ -20,6 +23,11 @@ function listText(items) {
     .join(", ");
 }
 
+function cleanCount(value) {
+  const count = typeof value === "string" && value.trim() !== "" ? Number(value) : Number(value);
+  return Number.isInteger(count) ? count : null;
+}
+
 function normalizeLead(payload) {
   return {
     type: cleanString(payload?.type, 60),
@@ -27,31 +35,64 @@ function normalizeLead(payload) {
     name: cleanString(payload?.lead?.name, 120),
     email: cleanString(payload?.lead?.email, 160).toLowerCase(),
     question: cleanMultiline(payload?.lead?.question, 2500),
+    packageId: cleanString(payload?.lead?.packageId, 40),
     packageName: cleanString(payload?.lead?.packageName, 120),
     locationName: cleanString(payload?.lead?.locationName, 120),
     lessonDate: cleanString(payload?.lead?.lessonDate, 120),
+    lessonDateIso: cleanString(payload?.lead?.lessonDateIso, 20),
     lessonTime: cleanString(payload?.lead?.lessonTime, 120),
     bookingUrl: cleanString(payload?.lead?.bookingUrl, 500),
+    surferCount: cleanCount(payload?.lead?.surferCount),
     addOns: Array.isArray(payload?.lead?.addOns) ? payload.lead.addOns : [],
+    addOnIds: Array.isArray(payload?.lead?.addOnIds) ? payload.lead.addOnIds : [],
   };
 }
 
-function buildTelegramText(lead) {
+export function buildTelegramText(lead, now = new Date()) {
   const addOns = listText(lead.addOns);
   const lines = [
     lead.type === "question" ? "New Learn2Surf question" : "Learn2Surf booking started",
+    `Alert sent: ${formatPacificTimestamp(now)}`,
     lead.name && `Name: ${lead.name}`,
     lead.email && `Email: ${lead.email}`,
     lead.packageName && `Package: ${lead.packageName}`,
-    lead.locationName && `Location: ${lead.locationName}`,
-    lead.lessonDate && `Date: ${lead.lessonDate}`,
-    lead.lessonTime && `Time: ${lead.lessonTime}`,
+    lead.surferCount && `Surfers: ${lead.surferCount}`,
+    lead.lessonLine && `Lesson: ${lead.lessonLine}`,
     addOns && `Add-ons: ${addOns}`,
+    lead.total && `Total: ${lead.total}`,
+    lead.locationName && `Location: ${lead.locationName}`,
+    lead.lessonDate && `Requested lesson date: ${lead.lessonDate}`,
+    lead.lessonTime && `Requested time: ${lead.lessonTime}`,
     lead.question && `Question: ${lead.question.length > 350 ? `${lead.question.slice(0, 347)}...` : lead.question}`,
     lead.page && `Page: ${lead.page}`,
   ];
 
   return lines.filter(Boolean).join("\n");
+}
+
+function bookingAlertLead(lead) {
+  if (!isBookableSlot({ lessonDate: lead.lessonDateIso, lessonTime: lead.lessonTime })) {
+    return { ok: false, error: "That date and time have already passed. Choose a future lesson." };
+  }
+
+  const quote = quoteLesson({
+    packageId: lead.packageId,
+    surferCount: lead.surferCount,
+    addOnIds: lead.addOnIds,
+  });
+  if (!quote.ok) return quote;
+
+  return {
+    ok: true,
+    lead: {
+      ...lead,
+      packageName: lead.packageName || quote.packageName,
+      surferCount: quote.surferCount,
+      lessonLine: quote.lessonLine,
+      total: quote.totalLabel,
+      addOns: quote.addOns.map((item) => item.name),
+    },
+  };
 }
 
 async function sendTelegramAlert(env, text) {
@@ -74,7 +115,7 @@ async function sendTelegramAlert(env, text) {
 
   const data = await resp.json();
   if (!resp.ok || !data.ok) {
-    return { channel: "telegram", ok: false, error: "Telegram request failed", details: data };
+    return { channel: "telegram", ok: false, error: "Telegram request failed" };
   }
 
   return { channel: "telegram", ok: true, id: data.result?.message_id || null };
@@ -97,7 +138,16 @@ export async function onRequestPost(context) {
       return Response.json({ error: "Question text is required." }, { status: 400 });
     }
 
-    const results = [await sendTelegramAlert(context.env, buildTelegramText(lead))];
+    let alertLead = lead;
+    if (lead.type === "booking_started") {
+      const prepared = bookingAlertLead(lead);
+      if (!prepared.ok) {
+        return Response.json({ error: prepared.error }, { status: 400 });
+      }
+      alertLead = prepared.lead;
+    }
+
+    const results = [await sendTelegramAlert(context.env, buildTelegramText(alertLead))];
 
     const successful = results.filter((result) => result.ok);
     const configured = results.filter((result) => !result.skipped);

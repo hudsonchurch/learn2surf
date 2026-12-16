@@ -1,6 +1,8 @@
-import React, { useState, useEffect, useRef, useMemo } from "react";
+import React, { useState, useEffect, useRef, useMemo, useCallback } from "react";
 import { loadStripe } from "@stripe/stripe-js";
 import { Elements, PaymentElement, useElements, useStripe } from "@stripe/react-stripe-js";
+import { formatIsoDateLabel, isBookableSlot, isoDateForParts, LESSON_TIMES, pacificTodayParts } from "../shared/booking-dates.js";
+import { ADD_ON_NOTE, ADD_ONS, clampSurferCount, formatDollars, LESSON_PACKAGES, quoteLesson } from "../shared/lesson-pricing.js";
 
 /*
   FIRST WAVE CONFIDENCE - San Diego Beginner Surf Lessons
@@ -226,10 +228,13 @@ async function submitLeadResponse(payload) {
 function getBookingStartStorageKey(summary, email) {
   const parts = [
     normalizeLeadText(email).toLowerCase(),
-    normalizeLeadText(summary?.packageName),
+    normalizeLeadText(summary?.packageId),
+    String(summary?.surferCount || ""),
+    normalizeLeadText(summary?.price),
     normalizeLeadText(summary?.location),
-    normalizeLeadText(summary?.dateLabel),
+    normalizeLeadText(summary?.lessonDateIso),
     normalizeLeadText(summary?.time),
+    normalizeLeadText((summary?.addOnIds || []).join(",")),
   ];
 
   return `learn2surf_booking_started_${parts.join("__")}`;
@@ -237,67 +242,91 @@ function getBookingStartStorageKey(summary, email) {
 
 function useBookingStartCapture({ customerName, customerEmail, summary, disabled = false }) {
   const sentRef = useRef("");
+  const inflightRef = useRef("");
+  const latestRef = useRef({ customerName, customerEmail, summary, disabled });
+  latestRef.current = { customerName, customerEmail, summary, disabled };
 
-  useEffect(() => {
-    if (disabled || summary?.isFreeCheckout) return undefined;
+  const captureBookingStart = useCallback(() => {
+    const current = latestRef.current;
+    if (current.disabled || current.summary?.isFreeCheckout) return;
 
-    const name = normalizeLeadText(customerName);
-    const email = normalizeLeadText(customerEmail).toLowerCase();
-    if (!name || !looksLikeEmail(email) || !summary?.dateLabel || !summary?.time) {
-      return undefined;
-    }
+    const name = normalizeLeadText(current.customerName);
+    const email = normalizeLeadText(current.customerEmail).toLowerCase();
+    const currentSummary = current.summary;
+    if (!name || !looksLikeEmail(email) || !currentSummary?.dateLabel || !currentSummary?.time) return;
 
-    const storageKey = getBookingStartStorageKey(summary, email);
-    if (sentRef.current === storageKey) return undefined;
+    const storageKey = getBookingStartStorageKey(currentSummary, email);
+    if (sentRef.current === storageKey || inflightRef.current === storageKey) return;
 
     try {
       if (window.sessionStorage.getItem(storageKey)) {
         sentRef.current = storageKey;
-        return undefined;
+        return;
       }
     } catch (error) {
       console.error("Could not read booking start cache", error);
     }
 
-    const timeoutId = window.setTimeout(() => {
-      submitLeadResponse({
-        type: "booking_started",
-        page: window.location.pathname,
-        lead: {
-          name,
-          email,
-          packageName: summary.packageName,
-          locationName: summary.location,
-          lessonDate: summary.dateLabel,
-          lessonTime: summary.time,
-          addOns: Array.isArray(summary.addOns) ? summary.addOns.map((item) => item.name) : [],
-          bookingUrl: window.location.href,
-        },
+    inflightRef.current = storageKey;
+    submitLeadResponse({
+      type: "booking_started",
+      page: window.location.pathname,
+      lead: {
+        name,
+        email,
+        packageId: currentSummary.packageId,
+        packageName: currentSummary.packageName,
+        surferCount: currentSummary.surferCount,
+        total: currentSummary.price,
+        locationName: currentSummary.location,
+        lessonDate: currentSummary.dateLabel,
+        lessonDateIso: currentSummary.lessonDateIso,
+        lessonTime: currentSummary.time,
+        addOns: Array.isArray(currentSummary.addOns) ? currentSummary.addOns.map((item) => item.name) : [],
+        addOnIds: currentSummary.addOnIds || [],
+        bookingUrl: window.location.href,
+      },
+    })
+      .then(() => {
+        sentRef.current = storageKey;
+        try {
+          window.sessionStorage.setItem(storageKey, "1");
+        } catch (error) {
+          console.error("Could not store booking start cache", error);
+        }
       })
-        .then(() => {
-          sentRef.current = storageKey;
-          try {
-            window.sessionStorage.setItem(storageKey, "1");
-          } catch (error) {
-            console.error("Could not store booking start cache", error);
-          }
-        })
-        .catch((error) => {
-          console.error("Booking start follow-up failed", error);
-        });
-    }, 1200);
+      .catch((error) => {
+        if (inflightRef.current === storageKey) inflightRef.current = "";
+        console.error("Booking start follow-up failed", error);
+      });
+  }, []);
 
+  useEffect(() => {
+    if (disabled || summary?.isFreeCheckout) return undefined;
+    const name = normalizeLeadText(customerName);
+    const email = normalizeLeadText(customerEmail).toLowerCase();
+    if (!name || !looksLikeEmail(email) || !summary?.dateLabel || !summary?.time) return undefined;
+
+    const timeoutId = window.setTimeout(captureBookingStart, 1200);
     return () => window.clearTimeout(timeoutId);
   }, [
+    captureBookingStart,
     customerName,
     customerEmail,
     disabled,
+    summary?.addOnIds,
     summary?.dateLabel,
     summary?.isFreeCheckout,
+    summary?.lessonDateIso,
     summary?.location,
+    summary?.packageId,
     summary?.packageName,
+    summary?.price,
+    summary?.surferCount,
     summary?.time,
   ]);
+
+  return captureBookingStart;
 }
 
 function QuestionFormCard({ pageLabel = "homepage", compact = false, title = "Need a quick answer before booking?", subtitle = "Ask here and Learn2Surf will follow up today." }) {
@@ -410,19 +439,22 @@ function BookingConfirmationPage({ summary, confirmation }) {
           <div style={{ fontFamily: bodyStack, fontSize: 13, fontWeight: 700, color: P.ocean, textTransform: 'uppercase', letterSpacing: 1.2, marginBottom: 8 }}>/thankyou</div>
           <div style={{ fontFamily: fontStack, fontSize: 30, fontWeight: 700, color: P.navy, marginBottom: 8 }}>Booking confirmed</div>
           <div style={{ fontSize: 17, color: P.textMid, lineHeight: 1.55, marginBottom: 20 }}>
-            {safeConfirmation.isFreeCheckout
-              ? 'Your free test booking is confirmed. No charge was applied.'
-              : 'Your lesson is confirmed and your payment was processed successfully.'}
+            {safeConfirmation.isMockCheckout
+              ? 'This was a test checkout. No card was charged.'
+              : safeConfirmation.isFreeCheckout
+                ? 'Your free test booking is confirmed. No charge was applied.'
+                : 'Your lesson is confirmed and your payment was processed successfully.'}
           </div>
 
           {safeSummary.packageName ? (
             <>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 12, background: '#F8FAFB', border: `1px solid ${P.divider}`, borderRadius: 16, padding: 20, marginBottom: 22 }}>
                 <div><strong>Package:</strong> {safeSummary.packageName}</div>
+                <div><strong>Surfers:</strong> {safeSummary.surferCount || 1}</div>
                 <div><strong>Location:</strong> {safeSummary.location}</div>
                 <div><strong>Date:</strong> {safeSummary.dateLabel}</div>
                 <div><strong>Time:</strong> {safeSummary.time}</div>
-                <div><strong>Payment:</strong> {safeConfirmation.isFreeCheckout ? `Free with code ${safeSummary.freeCode}` : safeSummary.price}</div>
+                <div><strong>Payment:</strong> {safeConfirmation.isMockCheckout ? `${safeSummary.price} test checkout, no charge` : safeConfirmation.isFreeCheckout ? `Free with code ${safeSummary.freeCode}` : safeSummary.price}</div>
               </div>
 
               <div style={{ background: P.white, border: `1px solid ${P.divider}`, borderRadius: 16, padding: 18, marginBottom: 16 }}>
@@ -466,9 +498,11 @@ function BookingConfirmationPage({ summary, confirmation }) {
           )}
 
           <div style={{ background: P.sand, border: `1px solid ${P.divider}`, borderRadius: 16, padding: 16, marginBottom: 18, fontSize: 15, color: P.navy, lineHeight: 1.65 }}>
-            {safeConfirmation.isFreeCheckout
-              ? <>This was a free test checkout using code <strong>{safeSummary.freeCode}</strong>. If you need anything while testing, email <a href="mailto:learn2surfsandiego@gmail.com" style={{ color: P.ocean, fontWeight: 700, textDecoration: 'none' }}>learn2surfsandiego@gmail.com</a>.</>
-              : <>We sent you an email to the email you provided. If you received nothing, please email <a href="mailto:learn2surfsandiego@gmail.com" style={{ color: P.ocean, fontWeight: 700, textDecoration: 'none' }}>learn2surfsandiego@gmail.com</a>.</>}
+            {safeConfirmation.isMockCheckout
+              ? <>This checkout was simulated locally so the total could be checked. No Stripe charge was created.</>
+              : safeConfirmation.isFreeCheckout
+                ? <>This was a free test checkout using code <strong>{safeSummary.freeCode}</strong>. If you need anything while testing, email <a href="mailto:learn2surfsandiego@gmail.com" style={{ color: P.ocean, fontWeight: 700, textDecoration: 'none' }}>learn2surfsandiego@gmail.com</a>.</>
+                : <>We sent you an email to the email you provided. If you received nothing, please email <a href="mailto:learn2surfsandiego@gmail.com" style={{ color: P.ocean, fontWeight: 700, textDecoration: 'none' }}>learn2surfsandiego@gmail.com</a>.</>}
           </div>
           {safeConfirmation.paymentIntentId ? <div style={{ fontSize: 14, color: P.textMid, marginBottom: 18 }}>Payment reference: {safeConfirmation.paymentIntentId}</div> : null}
           <a href="/" className="fwc-btn fwc-btn-primary" style={{ width: '100%', textDecoration: 'none', justifyContent: 'center' }}>Back to Home →</a>
@@ -1095,13 +1129,13 @@ function Packages({ onBook }) {
     },
     {
       name: "First Wave Private", sub: "Most Popular",
-      price: "$139", unit: "per session",
+      price: "$139", unit: "per person",
       details: ["1-on-1 with your coach", "90-minute session", "All gear included", "Maximum personal attention", "Best for: nervous beginners who want close coaching"],
       popular: true, color: P.ocean,
     },
     {
       name: "Ultimate VIP", sub: "The Full Experience",
-      price: "$279", unit: "per session",
+      price: "$279", unit: "per person",
       details: ["1-on-1 private lesson", "Professional photos & video", "Branded rash guard to keep", "Post-lesson highlights reel", "Best for: bucket-list experience, gifts, celebrations"],
       popular: false, color: P.gold,
     },
@@ -1422,6 +1456,9 @@ function Footer() {
     { href: "/surf-lessons-del-mar/", label: "Del Mar" },
     { href: "/surf-lessons-encinitas/", label: "Encinitas" },
     { href: "/surf-lessons-la-jolla-shores/", label: "La Jolla Shores" },
+    { href: "/how-much-do-surf-lessons-cost-san-diego/", label: "Prices" },
+    { href: "/private-vs-group-surf-lessons-san-diego/", label: "Private vs Group" },
+    { href: "/surf-lessons-with-photos-and-video-san-diego/", label: "Photos & Video" },
     { href: "/blog/", label: "Blog" },
   ];
 
@@ -1492,14 +1529,39 @@ function Footer() {
 }
 
 // ─── BOOKING PAGE ───
+function SurferStepper({ value, min, max, onChange }) {
+  const buttonStyle = (disabled) => ({
+    width: 44,
+    height: 44,
+    borderRadius: 12,
+    border: `1px solid ${P.divider}`,
+    background: disabled ? "#F3F5F6" : P.white,
+    color: disabled ? P.textLight : P.navy,
+    fontSize: 22,
+    fontWeight: 700,
+    cursor: disabled ? "not-allowed" : "pointer",
+  });
+
+  return (
+    <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+      <button type="button" aria-label="Fewer surfers" disabled={value <= min} onClick={() => onChange(value - 1)} style={buttonStyle(value <= min)}>−</button>
+      <div aria-live="polite" style={{ minWidth: 88, textAlign: "center" }}>
+        <div style={{ fontFamily: fontStack, fontSize: 28, fontWeight: 800, color: P.navy, lineHeight: 1 }}>{value}</div>
+        <div style={{ fontFamily: bodyStack, fontSize: 12, color: P.textLight, marginTop: 2 }}>{value === 1 ? "surfer" : "surfers"}</div>
+      </div>
+      <button type="button" aria-label="More surfers" disabled={value >= max} onClick={() => onChange(value + 1)} style={buttonStyle(value >= max)}>+</button>
+    </div>
+  );
+}
+
 function BookingPage() {
-  const [selected, setSelected] = useState("private");
+  const params = new URLSearchParams(window.location.search);
+  const initialPackage = LESSON_PACKAGES[params.get("package")] ? params.get("package") : "private";
+  const [selected, setSelected] = useState(initialPackage);
+  const [surferCount, setSurferCount] = useState(() => clampSurferCount(initialPackage, params.get("surfers") || 1));
   const [selectedLocation, setSelectedLocation] = useState("del-mar");
-  const options = [
-    { id: "group", name: "Group Lesson", price: "$89/person", sub: "4-6 students, 2-hour lesson" },
-    { id: "private", name: "Private Lesson", price: "$139", sub: "1-on-1 coaching, 2-hour lesson" },
-    { id: "vip", name: "Ultimate VIP", price: "$279", sub: "Private + premium extras, 2-hour lesson" },
-  ];
+  const options = Object.values(LESSON_PACKAGES);
+  const selectedLesson = LESSON_PACKAGES[selected];
   const locationOptions = [
     { id: "del-mar", name: "Del Mar" },
     { id: "encinitas", name: "Encinitas" },
@@ -1538,7 +1600,7 @@ function BookingPage() {
           </div>
           <div style={{ display: 'grid', gap: 10 }}>
             {options.map(o => (
-              <button key={o.id} type="button" onClick={() => setSelected(o.id)} style={{
+              <button key={o.id} type="button" onClick={() => { setSelected(o.id); setSurferCount((count) => clampSurferCount(o.id, count)); }} style={{
                 padding: 18, borderRadius: 16, cursor: "pointer",
                 border: selected === o.id ? `2px solid ${P.ocean}` : `1px solid rgba(15,43,60,0.08)`,
                 background: selected === o.id ? 'linear-gradient(180deg, #F4FBFD 0%, #EDF7FA 100%)' : 'rgba(255,255,255,0.88)',
@@ -1552,7 +1614,7 @@ function BookingPage() {
                     <div style={{ fontFamily: bodyStack, fontSize: 13, color: P.textLight }}>{o.sub}</div>
                   </div>
                   <div style={{ textAlign: 'right' }}>
-                    <div style={{ fontFamily: "'DM Sans','Helvetica Neue','Helvetica',sans-serif", fontSize: 24, fontWeight: 800, color: P.ocean, letterSpacing: "-0.02em", lineHeight: 1 }}>{o.price}</div>
+                    <div style={{ fontFamily: "'DM Sans','Helvetica Neue','Helvetica',sans-serif", fontSize: 24, fontWeight: 800, color: P.ocean, letterSpacing: "-0.02em", lineHeight: 1 }}>{o.priceLabel}</div>
                   </div>
                 </div>
               </button>
@@ -1560,6 +1622,25 @@ function BookingPage() {
           </div>
         </div>
 
+
+        <div style={{ marginBottom: 22 }}>
+          <div style={{ fontFamily: bodyStack, fontSize: 12, fontWeight: 700, color: P.textLight, textTransform: "uppercase", letterSpacing: 1.2, marginBottom: 10 }}>
+            Number of surfers
+          </div>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 16, padding: 16, borderRadius: 16, border: `1px solid rgba(15,43,60,0.08)`, background: P.white }}>
+            <SurferStepper
+              value={surferCount}
+              min={selectedLesson.minSurfers}
+              max={selectedLesson.maxSurfers}
+              onChange={(next) => setSurferCount(clampSurferCount(selected, next))}
+            />
+            <div style={{ textAlign: "right" }}>
+              <div style={{ fontFamily: bodyStack, fontSize: 13, color: P.textLight }}>Lesson total</div>
+              <div style={{ fontFamily: fontStack, fontSize: 28, fontWeight: 800, color: P.ocean, lineHeight: 1 }}>{formatDollars(selectedLesson.unitAmount * surferCount)}</div>
+            </div>
+          </div>
+          <p style={{ fontFamily: bodyStack, fontSize: 13, color: P.textMid, lineHeight: 1.5, marginTop: 10 }}>{selectedLesson.limitNote}</p>
+        </div>
 
         <div style={{ marginBottom: 24 }}>
           <div style={{ fontFamily: bodyStack, fontSize: 12, fontWeight: 700, color: P.textLight, textTransform: "uppercase", letterSpacing: 1.2, marginBottom: 10 }}>
@@ -1587,7 +1668,7 @@ function BookingPage() {
           </div>
         </div>
 
-        <button className="fwc-btn fwc-btn-primary" style={{ width: "100%", fontSize: 17 }} onClick={() => { window.location.href = `/schedule?package=${selected}&location=${selectedLocation}`; }}>
+        <button className="fwc-btn fwc-btn-primary" style={{ width: "100%", fontSize: 17 }} onClick={() => { window.location.href = `/schedule?package=${selected}&location=${selectedLocation}&surfers=${surferCount}`; }}>
           Continue to Schedule →
         </button>
         <p style={{
@@ -1610,10 +1691,11 @@ function PaymentForm({ summary, onSuccess }) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
 
-  useBookingStartCapture({ customerName, customerEmail, summary });
+  const captureBookingStart = useBookingStartCapture({ customerName, customerEmail, summary });
 
   async function handleSubmit(e) {
     e.preventDefault();
+    captureBookingStart();
     if (!stripe || !elements) return;
     setIsSubmitting(true);
     setErrorMessage("");
@@ -1694,7 +1776,7 @@ function FreeCheckoutForm({ summary, onSuccess }) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
 
-  useBookingStartCapture({ customerName, customerEmail, summary });
+  const captureBookingStart = useBookingStartCapture({ customerName, customerEmail, summary });
 
   function handleSubmit(e) {
     e.preventDefault();
@@ -1702,6 +1784,7 @@ function FreeCheckoutForm({ summary, onSuccess }) {
       setErrorMessage("Enter your name and email to continue.");
       return;
     }
+    captureBookingStart();
     setIsSubmitting(true);
     setErrorMessage("");
     onSuccess({
@@ -1750,23 +1833,66 @@ function FreeCheckoutForm({ summary, onSuccess }) {
   );
 }
 
+function MockCheckoutForm({ summary, onSuccess }) {
+  const [customerName, setCustomerName] = useState("");
+  const [customerEmail, setCustomerEmail] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
+
+  const captureBookingStart = useBookingStartCapture({ customerName, customerEmail, summary });
+
+  function handleSubmit(event) {
+    event.preventDefault();
+    if (!customerName.trim() || !customerEmail.trim()) {
+      setErrorMessage("Enter your name and email to continue.");
+      return;
+    }
+    captureBookingStart();
+    setIsSubmitting(true);
+    setErrorMessage("");
+    onSuccess({
+      name: customerName.trim(),
+      email: customerEmail.trim(),
+      paymentIntentId: "MOCK-NO-CHARGE",
+      isMockCheckout: true,
+    });
+    setIsSubmitting(false);
+  }
+
+  return (
+    <form onSubmit={handleSubmit} style={{ marginTop: 18 }}>
+      <div style={{ marginBottom: 16 }}>
+        <div style={{ fontFamily: bodyStack, fontSize: 13, fontWeight: 700, color: P.textMid, textTransform: 'uppercase', letterSpacing: 1.1, marginBottom: 10 }}>Contact information</div>
+        <div style={{ display: "grid", gap: 12 }}>
+          <input value={customerName} onChange={(event) => setCustomerName(event.target.value)} placeholder="Full name" style={{ padding: "15px 16px", borderRadius: 12, border: `1px solid ${P.divider}`, fontSize: 16, background: P.white, color: P.navy }} />
+          <input value={customerEmail} onChange={(event) => setCustomerEmail(event.target.value)} placeholder="Email address" type="email" style={{ padding: "15px 16px", borderRadius: 12, border: `1px solid ${P.divider}`, fontSize: 16, background: P.white, color: P.navy }} />
+        </div>
+      </div>
+      <div style={{ background: '#F4FBF7', border: '1px solid rgba(95,191,160,0.2)', borderRadius: 16, padding: 16, color: P.navy, lineHeight: 1.6 }}>
+        <div style={{ fontFamily: bodyStack, fontSize: 13, fontWeight: 700, color: P.seafoam, textTransform: 'uppercase', letterSpacing: 1.1, marginBottom: 6 }}>Test checkout</div>
+        <div style={{ fontSize: 15 }}>This local checkout does not contact Stripe and does not create a charge. The amount due is <strong>{summary.price}</strong> for <strong>{summary.surferCount}</strong> {summary.surferCount === 1 ? "surfer" : "surfers"}.</div>
+      </div>
+      {errorMessage ? <div style={{ marginTop: 12, color: P.coral, fontSize: 15, fontWeight: 700, lineHeight: 1.5 }}>{errorMessage}</div> : null}
+      <button className="fwc-btn fwc-btn-primary" type="submit" disabled={isSubmitting} style={{ width: "100%", fontSize: 18, marginTop: 16, opacity: isSubmitting ? 0.7 : 1, justifyContent: 'center' }}>
+        {isSubmitting ? "Processing..." : `Pay ${summary.price}`}
+      </button>
+    </form>
+  );
+}
+
 function SchedulePage() {
-  const today = new Date();
   const params = new URLSearchParams(window.location.search);
-  const packageId = params.get("package") || "private";
+  const requestedPackage = params.get("package") || "private";
+  const packageId = LESSON_PACKAGES[requestedPackage] ? requestedPackage : "private";
   const locationId = params.get("location") || "del-mar";
-  const packageMap = {
-    group: { id: "group", name: "Group Lesson", amount: 8900, price: "$89/person" },
-    private: { id: "private", name: "Private Lesson", amount: 13900, price: "$139" },
-    vip: { id: "vip", name: "Ultimate VIP", amount: 27900, price: "$279" },
-  };
+  const selectedLesson = LESSON_PACKAGES[packageId];
   const locationMap = {
     "del-mar": "Del Mar",
     encinitas: "Encinitas",
     "la-jolla-shores": "La Jolla Shores",
   };
-  const selectedPackage = packageMap[packageId] || packageMap.private;
   const selectedLocation = locationMap[locationId] || locationMap["del-mar"];
+  const [surferCount, setSurferCount] = useState(() => clampSurferCount(packageId, params.get("surfers") || 1));
   const [selectedDate, setSelectedDate] = useState(null);
   const [selectedTime, setSelectedTime] = useState(null);
   const [selectedAddOns, setSelectedAddOns] = useState(["photos"]);
@@ -1775,51 +1901,54 @@ function SchedulePage() {
   const [promoMessage, setPromoMessage] = useState("");
   const [promoError, setPromoError] = useState("");
   const [stripePromise, setStripePromise] = useState(null);
+  const [mockCheckout, setMockCheckout] = useState(false);
   const [clientSecret, setClientSecret] = useState("");
   const [paymentError, setPaymentError] = useState("");
   const [isPreparingPayment, setIsPreparingPayment] = useState(false);
   const [isMobile, setIsMobile] = useState(() => typeof window !== 'undefined' ? window.innerWidth <= 640 : false);
-  const calendarMonth = new Date(today.getFullYear(), today.getMonth(), 1);
-  const monthLabel = calendarMonth.toLocaleDateString("en-US", { month: "long", year: "numeric" });
-  const firstDayOfMonth = calendarMonth.getDay();
-  const daysInMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate();
+  const pacificToday = pacificTodayParts();
+  const monthLabel = new Date(pacificToday.year, pacificToday.month - 1, 1).toLocaleDateString("en-US", { month: "long", year: "numeric" });
+  const firstDayOfMonth = new Date(pacificToday.year, pacificToday.month - 1, 1).getDay();
+  const daysInMonth = new Date(pacificToday.year, pacificToday.month, 0).getDate();
   const calendarCells = [];
   for (let i = 0; i < firstDayOfMonth; i += 1) calendarCells.push(null);
   for (let day = 1; day <= daysInMonth; day += 1) calendarCells.push(day);
-  const lessonTimes = ["8:00 AM", "10:00 AM", "12:00 PM", "2:00 PM", "4:00 PM", "6:00 PM"];
-  const formatSelectedDate = (day) => new Date(today.getFullYear(), today.getMonth(), day).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
   const addOnOptions = [
-    { id: "photos", name: "Pro Photos", amount: 5900, price: "$59", image: "📸", blurb: "Same-day action shots", popular: true },
-    { id: "rashguard", name: "Rashguard", amount: 4500, price: "$45", image: "🩱", blurb: "Sun + rash protection" },
-    { id: "shirt", name: "Lesson Tee", amount: 3000, price: "$30", image: "👕", blurb: "Soft branded tee" },
-    { id: "hat", name: "Surf Hat", amount: 3500, price: "$35", image: "🧢", blurb: "Beach-ready shade" },
+    { ...ADD_ONS.photos, price: formatDollars(ADD_ONS.photos.amount), image: "📸", blurb: "Same-day action shots", popular: true },
+    { ...ADD_ONS.rashguard, price: formatDollars(ADD_ONS.rashguard.amount), image: "🩱", blurb: "Sun + rash protection" },
+    { ...ADD_ONS.shirt, price: formatDollars(ADD_ONS.shirt.amount), image: "👕", blurb: "Soft branded tee" },
+    { ...ADD_ONS.hat, price: formatDollars(ADD_ONS.hat.amount), image: "🧢", blurb: "Beach-ready shade" },
   ];
-  const selectedAddOnItems = addOnOptions.filter((item) => selectedAddOns.includes(item.id));
-  const selectedAddOnNames = selectedAddOnItems.map((item) => item.name);
-  const addOnSignature = selectedAddOns.slice().sort().join(",");
-  const addOnSubtotal = selectedAddOnItems.reduce((sum, item) => sum + item.amount, 0);
-  const bundleDiscount = selectedAddOnItems.length >= 2 ? 1000 : 0;
-  const totalAmount = selectedPackage.amount + addOnSubtotal - bundleDiscount;
+  const quote = useMemo(() => quoteLesson({
+    packageId,
+    surferCount,
+    addOnIds: selectedAddOns,
+  }), [packageId, surferCount, selectedAddOns]);
+  const selectedAddOnItems = quote.ok ? quote.addOns.map((item) => addOnOptions.find((option) => option.id === item.id)).filter(Boolean) : [];
+  const addOnSignature = quote.ok ? quote.addOnIds.join(",") : "";
   const freeCheckoutApplied = appliedPromoCode === FREE_CHECKOUT_CODE;
-  const freeCheckoutDiscount = freeCheckoutApplied ? totalAmount : 0;
-  const effectiveTotalAmount = freeCheckoutApplied ? 0 : totalAmount;
-  const totalPrice = `$${(effectiveTotalAmount / 100).toFixed(0)}`;
+  const chargeAmount = !quote.ok || freeCheckoutApplied ? 0 : quote.amount;
+  const totalPrice = formatDollars(chargeAmount);
   const compactCalendar = selectedDate && !isMobile;
   const summary = useMemo(() => ({
-    packageName: selectedPackage.name,
-    basePrice: selectedPackage.price,
+    packageId,
+    packageName: selectedLesson.name,
+    surferCount: quote.ok ? quote.surferCount : surferCount,
+    basePrice: quote.ok ? quote.lessonLine : selectedLesson.priceLabel,
     price: totalPrice,
-    amount: effectiveTotalAmount,
+    amount: chargeAmount,
     location: selectedLocation,
     addOns: selectedAddOnItems,
-    addOnSubtotal: `$${(addOnSubtotal / 100).toFixed(0)}`,
-    bundleDiscount: bundleDiscount ? `-$${(bundleDiscount / 100).toFixed(0)}` : null,
+    addOnIds: quote.ok ? quote.addOnIds : [],
+    addOnSubtotal: quote.ok ? formatDollars(quote.addOnAmount) : "$0",
+    bundleDiscount: quote.ok && quote.bundleDiscount ? `-${formatDollars(quote.bundleDiscount)}` : null,
     freeCode: freeCheckoutApplied ? appliedPromoCode : "",
-    freeCodeDiscount: freeCheckoutApplied ? `-$${(freeCheckoutDiscount / 100).toFixed(0)}` : null,
+    freeCodeDiscount: freeCheckoutApplied && quote.ok ? `-${formatDollars(quote.amount)}` : null,
     isFreeCheckout: freeCheckoutApplied,
-    dateLabel: selectedDate ? formatSelectedDate(selectedDate) : "",
+    lessonDateIso: selectedDate || "",
+    dateLabel: selectedDate ? formatIsoDateLabel(selectedDate) : "",
     time: selectedTime || "",
-  }), [selectedPackage, selectedLocation, selectedAddOnItems, addOnSubtotal, bundleDiscount, totalPrice, effectiveTotalAmount, freeCheckoutApplied, appliedPromoCode, freeCheckoutDiscount, selectedDate, selectedTime]);
+  }), [packageId, selectedLesson.name, selectedLesson.priceLabel, quote, surferCount, totalPrice, chargeAmount, selectedLocation, selectedAddOnItems, freeCheckoutApplied, appliedPromoCode, selectedDate, selectedTime]);
 
   function applyPromoCode() {
     const normalized = promoInput.trim().toUpperCase();
@@ -1866,7 +1995,12 @@ function SchedulePage() {
         const resp = await fetch('/api/stripe-config');
         const data = await resp.json();
         if (!resp.ok) throw new Error(data?.error || 'Could not load payment settings.');
-        if (!cancelled && data.publishableKey) {
+        if (cancelled) return;
+        if (data.mockCheckout) {
+          setMockCheckout(true);
+          return;
+        }
+        if (data.publishableKey) {
           setStripePromise(loadStripe(data.publishableKey));
         }
       } catch (err) {
@@ -1880,7 +2014,7 @@ function SchedulePage() {
   useEffect(() => {
     let cancelled = false;
     async function createPaymentIntent() {
-      if (!selectedDate || !selectedTime) {
+      if (!selectedDate || !selectedTime || !quote.ok || !isBookableSlot({ lessonDate: selectedDate, lessonTime: selectedTime })) {
         setClientSecret("");
         return;
       }
@@ -1897,20 +2031,25 @@ function SchedulePage() {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            packageId: selectedPackage.id,
-            packageName: selectedPackage.name,
+            packageId,
+            packageName: selectedLesson.name,
+            surferCount: quote.surferCount,
             locationId,
             locationName: selectedLocation,
-            lessonDate: formatSelectedDate(selectedDate),
+            lessonDate: selectedDate,
             lessonTime: selectedTime,
-            amount: totalAmount,
-            addOns: selectedAddOnNames,
-            bundleDiscount,
+            addOns: quote.addOnIds,
           }),
         });
         const data = await resp.json();
-        if (!resp.ok) throw new Error('Could not start secure checkout. Please try again.');
-        if (!cancelled) setClientSecret(data.clientSecret);
+        if (!resp.ok) throw new Error(data?.error || 'Could not start secure checkout. Please try again.');
+        if (typeof data.amount === "number" && data.amount !== quote.amount) {
+          throw new Error('Checkout total did not match the lesson price. Refresh and try again.');
+        }
+        if (!cancelled) {
+          setMockCheckout(Boolean(data.mockCheckout));
+          setClientSecret(data.clientSecret);
+        }
       } catch (err) {
         if (!cancelled) setPaymentError(err.message);
       } finally {
@@ -1919,7 +2058,7 @@ function SchedulePage() {
     }
     createPaymentIntent();
     return () => { cancelled = true; };
-  }, [selectedDate, selectedTime, selectedPackage.id, selectedPackage.name, locationId, selectedLocation, totalAmount, bundleDiscount, addOnSignature, freeCheckoutApplied]);
+  }, [selectedDate, selectedTime, packageId, selectedLesson.name, locationId, selectedLocation, quote, addOnSignature, freeCheckoutApplied]);
 
   const stripeOptions = useMemo(() => clientSecret ? {
     clientSecret,
@@ -1984,29 +2123,39 @@ function SchedulePage() {
                   ))}
                 </div>
                 <div className="fwc-calendar-days" style={{ display: 'grid', gridTemplateColumns: 'repeat(7, minmax(0, 1fr))', gap: compactCalendar ? 3 : 6, marginBottom: 0, transition: 'all 0.3s ease' }}>
-                  {calendarCells.map((day, index) => day ? (
+                  {calendarCells.map((day, index) => {
+                    if (!day) return <div key={`blank-${index}`} />;
+                    const iso = isoDateForParts(pacificToday.year, pacificToday.month, day);
+                    const past = iso < pacificToday.iso;
+                    const selected = selectedDate === iso;
+                    return (
                     <button
                       className="fwc-calendar-day"
-                      key={day}
-                      onClick={() => { setSelectedDate(day); setSelectedTime(null); }}
+                      key={iso}
+                      type="button"
+                      disabled={past}
+                      aria-disabled={past}
+                      onClick={() => { if (past) return; setSelectedDate(iso); setSelectedTime(null); }}
                       style={{
                         aspectRatio: '1 / 1',
                         borderRadius: compactCalendar ? 8 : 12,
-                        border: selectedDate === day ? `2px solid ${P.ocean}` : `1px solid ${P.divider}`,
-                        background: selectedDate === day ? P.oceanPale : P.white,
-                        color: P.navy,
+                        border: selected ? `2px solid ${P.ocean}` : `1px solid ${P.divider}`,
+                        background: past ? '#F3F5F6' : selected ? P.oceanPale : P.white,
+                        color: past ? P.textLight : P.navy,
                         fontWeight: 700,
                         fontSize: 15,
-                        cursor: 'pointer',
+                        cursor: past ? 'not-allowed' : 'pointer',
                         minHeight: compactCalendar ? 30 : 44,
-                        transform: compactCalendar ? (selectedDate === day ? 'scale(1.02)' : 'scale(0.74)') : 'scale(1)',
-                        opacity: compactCalendar ? (selectedDate === day ? 1 : 0.5) : 1,
+                        transform: compactCalendar ? (selected ? 'scale(1.02)' : 'scale(0.74)') : 'scale(1)',
+                        opacity: past ? 0.45 : compactCalendar ? (selected ? 1 : 0.5) : 1,
+                        textDecoration: past ? 'line-through' : 'none',
                         transition: 'all 0.3s ease'
                       }}
                     >
                       {day}
                     </button>
-                  ) : <div key={`blank-${index}`} />)}
+                    );
+                  })}
                 </div>
               </div>
 
@@ -2015,14 +2164,18 @@ function SchedulePage() {
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, marginBottom: 14, flexWrap: 'wrap' }}>
                     <div style={{ fontFamily: bodyStack, fontSize: 12, fontWeight: 700, color: P.textLight, textTransform: 'uppercase', letterSpacing: 1 }}>Choose time</div>
                     <div style={{ fontFamily: bodyStack, fontSize: 12, fontWeight: 700, color: P.ocean }}>
-                      {selectedDate ? formatSelectedDate(selectedDate) : ''}
+                      {selectedDate ? formatIsoDateLabel(selectedDate) : ''}
                     </div>
                   </div>
                   <div className="fwc-time-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 12 }}>
-                    {lessonTimes.map(time => (
-                      <button key={time} onClick={() => setSelectedTime(time)} style={{ padding: '18px 14px', minHeight: 72, borderRadius: 16, border: selectedTime === time ? `2px solid ${P.gold}` : `1px solid rgba(27,127,163,0.14)`, background: selectedTime === time ? P.goldPale : 'rgba(255,255,255,0.92)', color: P.navy, fontWeight: 700, fontSize: 16, cursor: 'pointer', boxShadow: selectedTime === time ? '0 14px 32px rgba(212,168,67,0.18)' : '0 10px 24px rgba(15,43,60,0.06)', transition: 'all 0.22s ease' }}>{time}</button>
-                    ))}
+                    {LESSON_TIMES.map(time => {
+                      const unavailable = !selectedDate || !isBookableSlot({ lessonDate: selectedDate, lessonTime: time });
+                      return (
+                      <button key={time} type="button" disabled={unavailable} onClick={() => { if (!unavailable) setSelectedTime(time); }} style={{ padding: '18px 14px', minHeight: 72, borderRadius: 16, border: selectedTime === time ? `2px solid ${P.gold}` : `1px solid rgba(27,127,163,0.14)`, background: unavailable ? '#F3F5F6' : selectedTime === time ? P.goldPale : 'rgba(255,255,255,0.92)', color: unavailable ? P.textLight : P.navy, fontWeight: 700, fontSize: 16, cursor: unavailable ? 'not-allowed' : 'pointer', textDecoration: unavailable ? 'line-through' : 'none', boxShadow: selectedTime === time ? '0 14px 32px rgba(212,168,67,0.18)' : '0 10px 24px rgba(15,43,60,0.06)', transition: 'all 0.22s ease' }}>{time}</button>
+                      );
+                    })}
                   </div>
+                  <p style={{ fontFamily: bodyStack, fontSize: 13, color: P.textMid, lineHeight: 1.5, marginTop: 12 }}>Past dates and times that have already started are unavailable.</p>
                 </div>
               </div>
             </div>
@@ -2036,9 +2189,23 @@ function SchedulePage() {
                 <div style={{ fontFamily: bodyStack, fontSize: 16, color: P.gold, fontWeight: 700 }}>Secure checkout</div>
               </div>
 
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 16, marginBottom: 16, padding: 16, borderRadius: 16, border: `1px solid ${P.divider}`, background: P.white, flexWrap: 'wrap' }}>
+                <div>
+                  <div style={{ fontFamily: bodyStack, fontSize: 12, fontWeight: 700, color: P.textMid, textTransform: 'uppercase', letterSpacing: 1.1, marginBottom: 6 }}>Number of surfers</div>
+                  <div style={{ fontFamily: bodyStack, fontSize: 13, color: P.textMid, lineHeight: 1.45, maxWidth: 520 }}>{selectedLesson.limitNote}</div>
+                </div>
+                <SurferStepper
+                  value={surferCount}
+                  min={selectedLesson.minSurfers}
+                  max={selectedLesson.maxSurfers}
+                  onChange={(next) => setSurferCount(clampSurferCount(packageId, next))}
+                />
+              </div>
+
               <div className="fwc-summary-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 12, marginBottom: 20 }}>
                 {[
                   { label: 'Package', value: summary.packageName },
+                  { label: 'Surfers', value: String(summary.surferCount) },
                   { label: 'Location', value: summary.location },
                   { label: 'Date', value: summary.dateLabel || 'Choose a date' },
                   { label: 'Time', value: summary.time || 'Choose a time' },
@@ -2051,7 +2218,8 @@ function SchedulePage() {
               </div>
 
               <div style={{ marginBottom: 20 }}>
-                <div style={{ fontFamily: bodyStack, fontSize: 15, fontWeight: 800, color: P.gold, textTransform: 'uppercase', letterSpacing: 1.1, marginBottom: 14 }}>Optional add-ons</div>
+                <div style={{ fontFamily: bodyStack, fontSize: 15, fontWeight: 800, color: P.gold, textTransform: 'uppercase', letterSpacing: 1.1, marginBottom: 6 }}>Optional add-ons</div>
+                <p style={{ fontFamily: bodyStack, fontSize: 13, color: P.textMid, lineHeight: 1.5, marginBottom: 14 }}>{ADD_ON_NOTE}</p>
                 <div className="fwc-addons-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 12 }}>
                   {addOnOptions.map((item) => {
                     const active = selectedAddOns.includes(item.id);
@@ -2122,6 +2290,8 @@ function SchedulePage() {
                 <div style={{ fontFamily: bodyStack, fontSize: 15, color: P.textMid, background: 'rgba(255,255,255,0.72)', border: `1px solid ${P.divider}`, borderRadius: 14, padding: '14px 16px', lineHeight: 1.55 }}>Preparing secure checkout...</div>
               ) : paymentError ? (
                 <div style={{ fontFamily: bodyStack, fontSize: 15, color: P.coral, fontWeight: 700, background: 'rgba(254,240,236,0.9)', border: '1px solid rgba(232,115,90,0.18)', borderRadius: 14, padding: '14px 16px', lineHeight: 1.55 }}>{paymentError}</div>
+              ) : mockCheckout && clientSecret ? (
+                <MockCheckoutForm summary={summary} onSuccess={handleBookingSuccess} />
               ) : stripePromise && stripeOptions ? (
                 <Elements stripe={stripePromise} options={stripeOptions}>
                   <PaymentForm summary={summary} onSuccess={handleBookingSuccess} />

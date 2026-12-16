@@ -409,6 +409,12 @@ img {
   }
 }
 
+@media (max-width: 700px) {
+  .guide-scroll-hint {
+    display: block;
+  }
+}
+
 @media (max-width: 640px) {
   .guide-hero {
     padding: 86px 16px 74px;
@@ -558,4 +564,69 @@ img {
   .guide-resource-grid {
     grid-template-columns: 1fr;
   }
+}
+
+.guide-answer {
+  margin: 22px 0 0;
+  max-width: 760px;
+  padding: 16px 18px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  font-size: 17px;
+  line-height: 1.65;
+  color: rgba(255, 255, 255, 0.95);
+}
+
+.guide-scroll-hint {
+  display: none;
+  margin: 0 0 10px;
+  color: var(--text-light);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.guide-table-wrap {
+  overflow-x: auto;
+  background: rgba(255, 255, 255, 0.84);
+  border: 1px solid rgba(15, 43, 60, 0.08);
+  border-radius: 28px;
+  box-shadow: var(--shadow);
+}
+
+.guide-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 680px;
+}
+
+.guide-table th,
+.guide-table td {
+  text-align: left;
+  padding: 16px 18px;
+  border-bottom: 1px solid var(--divider);
+  vertical-align: top;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--text-mid);
+}
+
+.guide-table th {
+  color: var(--navy);
+}
+
+.guide-table thead th {
+  background: var(--ocean-pale);
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 18px;
+}
+
+.guide-table tbody th {
+  width: 22%;
+  font-weight: 700;
+}
+
+.guide-table tr:last-child td,
+.guide-table tr:last-child th {
+  border-bottom: none;
 }
