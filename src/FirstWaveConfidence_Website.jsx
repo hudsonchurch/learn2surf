@@ -1123,16 +1123,16 @@ function Testimonials() {
 function Packages({ onBook }) {
   const pkgs = [
     {
-      name: "2-Hour Private", sub: "Best value",
-      price: "$139", unit: "per person",
-      details: ["2 hours in the water", "2× the water time for $50 more", "Your coach for the whole lesson", "Up to 4 people, each at this rate", "All gear included"],
-      popular: true, badge: "Best value", color: P.ocean,
-    },
-    {
       name: "1-Hour Lesson", sub: "A shorter start",
       price: "$89", unit: "per person",
       details: ["1 hour", "$89 per person", "Book 1 to 6 people", "All gear included", "Best for a quick first taste"],
       popular: false, color: P.ocean,
+    },
+    {
+      name: "2-Hour Private", sub: "Best value",
+      price: "$139", unit: "per person",
+      details: ["2 hours in the water", "2× the water time for $50 more", "Your coach for the whole lesson", "Up to 4 people, each at this rate", "All gear included"],
+      popular: true, badge: "Best value", color: P.ocean,
     },
     {
       name: "Ultimate VIP", sub: "The full 2-hour experience",

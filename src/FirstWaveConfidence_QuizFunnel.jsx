@@ -723,6 +723,38 @@ function ResultsPage({ answers, userName }) {
         </div>
       </div>
 
+      <div style={{ marginBottom: 24 }}>
+        <p style={{
+          fontFamily: fontB, fontSize: 12, fontWeight: 700,
+          color: P.ocean, textTransform: "uppercase", letterSpacing: 1.5,
+          marginBottom: 12,
+        }}>
+          All lessons
+        </p>
+        {[
+          { id: "group", name: "1-Hour Lesson", price: "$89/person", note: "1 hour, up to 6 people" },
+          { id: "private", name: "2-Hour Private", price: "$139/person", note: "2× the water time for $50 more" },
+          { id: "vip", name: "Ultimate VIP", price: "$279/person", note: "2-hour private lesson plus photos and video" },
+        ].map((lesson) => (
+          <a
+            key={lesson.id}
+            href={`/booking?package=${lesson.id}`}
+            style={{
+              display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12,
+              background: P.white, borderRadius: 14, padding: "14px 16px", marginBottom: 8,
+              border: lesson.id === recPkg ? `2px solid ${P.ocean}` : `1px solid ${P.divider}`,
+              textDecoration: "none",
+            }}
+          >
+            <span>
+              <span style={{ display: "block", fontFamily: fontB, fontSize: 15, fontWeight: 700, color: P.navy }}>{lesson.name}</span>
+              <span style={{ display: "block", fontFamily: fontB, fontSize: 13, color: P.textMid, marginTop: 2 }}>{lesson.note}</span>
+            </span>
+            <span style={{ fontFamily: fontH, fontSize: 18, fontWeight: 800, color: P.ocean, whiteSpace: "nowrap" }}>{lesson.price}</span>
+          </a>
+        ))}
+      </div>
+
       {/* Personalized reassurances based on their fears */}
       {reassurances.length > 0 && (
         <div style={{ marginBottom: 24 }}>

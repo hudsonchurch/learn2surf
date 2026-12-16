@@ -8,17 +8,6 @@ export const ADD_ONS = {
 export const BUNDLE_DISCOUNT_CENTS = 1000;
 
 export const LESSON_PACKAGES = {
-  private: {
-    id: "private",
-    name: "2-Hour Private",
-    unitAmount: 13900,
-    minSurfers: 1,
-    maxSurfers: 4,
-    duration: "2 hours",
-    priceLabel: "$139/person",
-    sub: "2× the water time for $50 more",
-    limitNote: "The private lesson is 2 hours and $139 per person. That is twice the water time of the 1-hour lesson for $50 more. One booking can include up to 4 people, each at this rate.",
-  },
   group: {
     id: "group",
     name: "1-Hour Lesson",
@@ -29,6 +18,17 @@ export const LESSON_PACKAGES = {
     priceLabel: "$89/person",
     sub: "1 hour, up to 6 people",
     limitNote: "The 1-hour lesson is $89 per person. Book 1 to 6 people in your party.",
+  },
+  private: {
+    id: "private",
+    name: "2-Hour Private",
+    unitAmount: 13900,
+    minSurfers: 1,
+    maxSurfers: 4,
+    duration: "2 hours",
+    priceLabel: "$139/person",
+    sub: "2× the water time for $50 more",
+    limitNote: "The private lesson is 2 hours and $139 per person. That is twice the water time of the 1-hour lesson for $50 more. One booking can include up to 4 people, each at this rate.",
   },
   vip: {
     id: "vip",
